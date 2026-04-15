@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ProspectAI — Buscador de Clientes</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --bg2:#0f0f18;
+  --bg3:#13131f;
+  --surface:#16161f;
+  --surface2:#1c1c2a;
+  --surface3:#222233;
+  --border:#ffffff0f;
+  --border2:#ffffff18;
+  --border3:#ffffff25;
+  --text:#f0efff;
+  --text2:#a09ec0;
+  --text3:#5c5a7a;
+  --purple:#8b5cf6;
+  --purple2:#a78bfa;
+  --purple3:#7c3aed;
+  --purple-dim:#8b5cf615;
+  --purple-glow:#8b5cf630;
+  --pink:#ec4899;
+  --green:#10b981;
+  --green-dim:#10b98115;
+  --red:#f43f5e;
+  --red-dim:#f43f5e15;
+  --yellow:#f59e0b;
+  --r:12px;
+  --rs:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.logo-text,.nav-brand{font-family:'Syne',sans-serif}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--purple3)}
+
+/* ══ NOISE OVERLAY ══ */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+
+/* ══ GLOW ORBS ══ */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,#7c3aed25,transparent 70%);top:-100px;left:-100px}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,#ec489915,transparent 70%);bottom:0;right:0}
+
+/* ══ LANDING ══ */
+.landing{min-height:100vh;position:relative;z-index:1}
+
+.lnav{display:flex;align-items:center;justify-content:space-between;padding:20px 48px;border-bottom:1px solid var(--border);backdrop-filter:blur(20px);position:sticky;top:0;z-index:50;background:rgba(10,10,15,.8)}
+.lnav-brand{display:flex;align-items:center;gap:10px}
+.lnav-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--purple3),var(--pink));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px var(--purple-glow)}
+.lnav-icon svg{width:18px;height:18px;stroke:#fff}
+.lnav-name{font-size:17px;font-weight:700;letter-spacing:-.5px;color:var(--text)}
+.lnav-right{display:flex;gap:10px;align-items:center}
+.btn-ghost{height:36px;padding:0 16px;background:transparent;border:1px solid var(--border2);border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-ghost:hover{border-color:var(--border3);color:var(--text);background:var(--surface)}
+.btn-glow{height:36px;padding:0 20px;background:linear-gradient(135deg,var(--purple3),var(--purple));border:none;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;color:#fff;font-family:'DM Sans',sans-serif;box-shadow:0 0 20px var(--purple-glow);transition:all .2s}
+.btn-glow:hover{box-shadow:0 0 30px var(--purple-glow);transform:translateY(-1px)}
+
+.hero{text-align:center;padding:100px 24px 80px;max-width:820px;margin:0 auto;position:relative}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:var(--purple-dim);border:1px solid var(--purple-glow);border-radius:99px;font-size:12px;font-weight:600;padding:6px 16px;margin-bottom:32px;color:var(--purple2);letter-spacing:.5px;text-transform:uppercase}
+.hero-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--purple2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-size:64px;font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:24px;background:linear-gradient(135deg,#f0efff 0%,var(--purple2) 50%,var(--pink) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:18px;color:var(--text2);line-height:1.7;margin-bottom:48px;max-width:560px;margin-left:auto;margin-right:auto;font-weight:300}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn-hero-primary{height:52px;padding:0 32px;background:linear-gradient(135deg,var(--purple3),var(--purple));border:none;border-radius:var(--rs);font-size:15px;font-weight:700;cursor:pointer;color:#fff;font-family:'Syne',sans-serif;box-shadow:0 0 40px var(--purple-glow);transition:all .25s;display:flex;align-items:center;gap:10px}
+.btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 0 60px var(--purple-glow)}
+.btn-hero-ghost{height:52px;padding:0 28px;background:transparent;border:1px solid var(--border2);border-radius:var(--rs);font-size:15px;font-weight:600;cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-hero-ghost:hover{border-color:var(--border3);color:var(--text)}
+
+/* HERO DEMO */
+.hero-demo{margin:64px auto 0;max-width:900px;position:relative}
+.demo-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:200px;background:radial-gradient(ellipse,var(--purple-glow),transparent 70%);pointer-events:none}
+.demo-card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.5);position:relative}
+.demo-bar{background:var(--surface2);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:8px}
+.demo-dots{display:flex;gap:6px}
+.demo-dot{width:10px;height:10px;border-radius:50%}
+.demo-dot:nth-child(1){background:#f43f5e}
+.demo-dot:nth-child(2){background:#f59e0b}
+.demo-dot:nth-child(3){background:#10b981}
+.demo-url{flex:1;background:var(--surface3);border-radius:6px;padding:4px 12px;font-size:11px;color:var(--text3);text-align:center}
+.demo-content{padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.demo-result{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.demo-av{width:36px;height:36px;border-radius:8px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.demo-name{font-size:12px;font-weight:600;margin-bottom:4px;color:var(--text)}
+.demo-addr{font-size:10px;color:var(--text3);margin-bottom:8px}
+.demo-stars{color:#f59e0b;font-size:10px}
+.demo-tag{display:inline-block;font-size:9px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--purple-dim);color:var(--purple2);border:1px solid var(--purple-glow)}
+
+/* STATS */
+.stats-row{display:flex;justify-content:center;gap:48px;padding:64px 24px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;z-index:1}
+.stat-item{text-align:center}
+.stat-num{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;background:linear-gradient(135deg,var(--text),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-lbl{font-size:13px;color:var(--text3);margin-top:4px}
+
+/* FEATURES */
+.features{padding:80px 24px;max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.sec-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--purple2);margin-bottom:14px;display:block}
+.sec-title{font-size:38px;font-weight:800;letter-spacing:-1px;margin-bottom:16px;line-height:1.1}
+.sec-sub{font-size:16px;color:var(--text2);margin-bottom:52px;max-width:500px;font-weight:300}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.feat-item{background:var(--surface);padding:28px;transition:background .2s}
+.feat-item:hover{background:var(--surface2)}
+.feat-emoji{font-size:28px;margin-bottom:14px;display:block}
+.feat-title{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--text);font-family:'Syne',sans-serif}
+.feat-desc{font-size:13px;color:var(--text2);line-height:1.6;font-weight:300}
+
+/* PRICING */
+.pricing{padding:80px 24px;max-width:1000px;margin:0 auto;position:relative;z-index:1}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px}
+.plan-card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:28px;position:relative;transition:all .2s}
+.plan-card:hover{border-color:var(--border3);transform:translateY(-2px)}
+.plan-card.featured{background:linear-gradient(135deg,#1a1030,#160d2a);border-color:var(--purple3);box-shadow:0 0 40px var(--purple-glow),inset 0 1px 0 var(--purple-glow)}
+.featured-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple3),var(--purple));color:#fff;font-size:10px;font-weight:700;padding:4px 14px;border-radius:99px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.plan-name{font-size:13px;font-weight:600;color:var(--text3);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
+.plan-price{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:var(--text);line-height:1}
+.plan-price span{font-size:16px;font-weight:400;color:var(--text3)}
+.plan-desc{font-size:13px;color:var(--text3);margin:10px 0 24px;font-weight:300}
+.plan-feats{list-style:none;margin-bottom:28px}
+.plan-feats li{font-size:13px;color:var(--text2);padding:7px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.plan-feats li:last-child{border:none}
+.pf-check{color:var(--green);font-weight:700;font-size:14px}
+.pf-x{color:var(--text3);font-size:14px}
+.btn-plan{width:100%;height:44px;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;transition:all .2s}
+.bp-featured{background:linear-gradient(135deg,var(--purple3),var(--purple));color:#fff;box-shadow:0 0 24px var(--purple-glow)}
+.bp-featured:hover{box-shadow:0 0 40px var(--purple-glow)}
+.bp-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.bp-outline:hover{border-color:var(--border3);color:var(--text);background:var(--surface2)}
+
+/* HOW */
+.how{padding:80px 24px;position:relative;z-index:1;border-top:1px solid var(--border)}
+.how-inner{max-width:900px;margin:0 auto}
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:52px}
+.how-step{background:var(--surface);padding:28px 24px;position:relative}
+.how-step::after{content:'→';position:absolute;right:-1px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;z-index:2}
+.how-step:last-child::after{display:none}
+.how-num{width:36px;height:36px;border-radius:10px;background:var(--purple-dim);border:1px solid var(--purple-glow);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--purple2);margin-bottom:16px}
+.how-title{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text);font-family:'Syne',sans-serif}
+.how-desc{font-size:12px;color:var(--text3);line-height:1.6;font-weight:300}
+
+/* FAQ */
+.faq-wrap{padding:80px 24px;max-width:680px;margin:0 auto;position:relative;z-index:1;border-top:1px solid var(--border)}
+.faq-item{border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;margin-bottom:8px;cursor:pointer;transition:all .2s;background:var(--surface)}
+.faq-item:hover{border-color:var(--border2);background:var(--surface2)}
+.faq-item.open{border-color:var(--purple-glow);background:var(--purple-dim)}
+.faq-q{font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq-a{font-size:13px;color:var(--text2);line-height:1.7;margin-top:12px;display:none;font-weight:300}
+.faq-item.open .faq-a{display:block}
+.faq-arrow{color:var(--text3);transition:transform .2s;flex-shrink:0}
+.faq-item.open .faq-arrow{transform:rotate(180deg);color:var(--purple2)}
+
+/* FOOTER */
+.lfooter{border-top:1px solid var(--border);padding:40px 48px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.lfooter-brand{display:flex;align-items:center;gap:10px}
+.lfooter-brand .lnav-icon{width:28px;height:28px}
+.lfooter p{font-size:13px;color:var(--text3)}
+
+/* ══ AUTH ══ */
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;z-index:1}
+.auth-box{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:40px;width:420px;max-width:95vw;box-shadow:0 32px 80px rgba(0,0,0,.5)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--purple3),var(--purple));border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 30px var(--purple-glow)}
+.auth-icon svg{width:26px;height:26px;stroke:#fff}
+.auth-title{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.auth-sub{font-size:13px;color:var(--text3);margin-top:4px;font-weight:300}
+.f-field{margin-bottom:14px}
+.f-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);display:block;margin-bottom:6px}
+.f-input{width:100%;height:42px;padding:0 14px;border:1px solid var(--border2);border-radius:var(--rs);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--surface2);color:var(--text);outline:none;transition:all .2s}
+.f-input:focus{border-color:var(--purple);background:var(--surface3);box-shadow:0 0 0 3px var(--purple-dim)}
+.f-input::placeholder{color:var(--text3)}
+.btn-auth{width:100%;height:44px;background:linear-gradient(135deg,var(--purple3),var(--purple));border:none;border-radius:var(--rs);font-size:14px;font-weight:700;cursor:pointer;color:#fff;font-family:'Syne',sans-serif;box-shadow:0 0 24px var(--purple-glow);transition:all .2s}
+.btn-auth:hover{box-shadow:0 0 40px var(--purple-glow);transform:translateY(-1px)}
+.btn-auth:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.auth-switch{text-align:center;font-size:13px;color:var(--text3);margin-top:16px}
+.auth-switch a{color:var(--purple2);cursor:pointer;font-weight:500}
+.auth-switch a:hover{color:var(--purple)}
+
+.plan-sel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.psg{border:1px solid var(--border2);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s;text-align:center;background:var(--surface2)}
+.psg:hover{border-color:var(--border3)}
+.psg.sel{border-color:var(--purple);background:var(--purple-dim);box-shadow:0 0 16px var(--purple-glow)}
+.psg-nome{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px}
+.psg-preco{font-size:11px;color:var(--text3)}
+
+/* ══ PLANO PAGE ══ */
+.plano-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;z-index:1}
+.plano-box{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:40px;width:460px;max-width:95vw;box-shadow:0 32px 80px rgba(0,0,0,.5)}
+
+/* ══ APP ══ */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:248px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10;overflow-y:auto}
+.sb-top{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:0}
+.sb-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--purple3),var(--pink));border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px var(--purple-glow);flex-shrink:0}
+.sb-icon svg{width:16px;height:16px;stroke:#fff}
+.sb-name{font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.sb-plan-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--purple-dim);color:var(--purple2);border:1px solid var(--purple-glow);margin-top:2px;display:inline-block}
+.sb-nav{padding:12px 8px;flex:1}
+.nav-section{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);padding:12px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rs);font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;font-weight:400}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--purple-dim);color:var(--purple2);font-weight:600;border:1px solid var(--purple-glow)}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--purple);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px}
+.sb-bottom{padding:12px}
+.usage-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.usage-header{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:7px}
+.usage-track{background:var(--bg);border-radius:99px;height:4px;overflow:hidden}
+.usage-fill{height:100%;background:linear-gradient(90deg,var(--purple3),var(--purple2));border-radius:99px;transition:width .5s}
+.usage-fill.warn{background:linear-gradient(90deg,var(--yellow),#f97316)}
+.usage-fill.full{background:linear-gradient(90deg,var(--red),var(--pink))}
+.expira-bar{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:11px;text-align:center}
+.expira-ok{color:var(--green);border-color:var(--green-dim)}
+.expira-warn{color:var(--yellow);border-color:#f59e0b30}
+.expira-danger{color:var(--red);border-color:var(--red-dim)}
+.user-row{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.user-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--purple3),var(--pink));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.user-info{min-width:0;flex:1}
+.user-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.user-email{font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-logout{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px;border-radius:6px;transition:color .2s;flex-shrink:0}
+.btn-logout:hover{color:var(--red)}
+
+.main{margin-left:248px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:rgba(22,22,31,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.tb-left .tb-title{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--text);font-family:'Syne',sans-serif}
+.tb-left .tb-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.content{padding:24px 28px;flex:1}
+
+/* BUTTONS */
+.btn{height:36px;padding:0 16px;border:1px solid var(--border2);background:var(--surface2);border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);display:flex;align-items:center;gap:7px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn:hover{border-color:var(--border3);color:var(--text);background:var(--surface3)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(135deg,var(--purple3),var(--purple));color:#fff;border-color:transparent;box-shadow:0 0 16px var(--purple-glow)}
+.btn-primary:hover{box-shadow:0 0 28px var(--purple-glow);background:linear-gradient(135deg,#6d28d9,var(--purple))}
+.btn-danger{background:var(--red-dim);color:var(--red);border-color:var(--red-dim)}
+.btn-sm{height:28px;padding:0 10px;font-size:11px}
+.btn-turbo{background:linear-gradient(135deg,#4c1d95,var(--purple3),var(--pink));color:#fff;border-color:transparent;font-weight:700;box-shadow:0 0 20px var(--purple-glow)}
+.btn-turbo:hover{box-shadow:0 0 32px var(--purple-glow)}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3)}
+.field input,.field select{height:40px;padding:0 14px;border:1px solid var(--border2);border-radius:var(--rs);font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface2);color:var(--text);outline:none;transition:all .2s}
+.field input:focus,.field select:focus{border-color:var(--purple);background:var(--surface3);box-shadow:0 0 0 3px var(--purple-dim)}
+.field input::placeholder{color:var(--text3)}
+.field select option{background:var(--surface2)}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn-search{height:40px;padding:0 22px;background:linear-gradient(135deg,var(--purple3),var(--purple));color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;box-shadow:0 0 16px var(--purple-glow)}
+.btn-search:hover{box-shadow:0 0 28px var(--purple-glow);transform:translateY(-1px)}
+.btn-search:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* TURBO */
+.turbo-panel{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.bchip{display:inline-flex;align-items:center;height:30px;padding:0 14px;border:1px solid var(--border2);border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface2);color:var(--text2);transition:all .2s;font-family:'DM Sans',sans-serif;margin:2px}
+.bchip:hover{border-color:var(--purple);color:var(--purple2)}
+.bchip.on{background:var(--purple-dim);color:var(--purple2);border-color:var(--purple);box-shadow:0 0 8px var(--purple-glow)}
+.prog-wrap{background:var(--bg);border-radius:99px;height:5px;overflow:hidden;margin:8px 0 4px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--purple3),var(--purple2),var(--pink));border-radius:99px;width:0%;transition:width .5s;box-shadow:0 0 8px var(--purple-glow)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.stat-label{font-size:10px;color:var(--text3);margin-bottom:7px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.stat-value{font-size:26px;font-weight:800;font-family:'Syne',sans-serif}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.sv-purple{color:var(--purple2)}
+.sv-green{color:var(--green)}
+.sv-yellow{color:var(--yellow)}
+.sv-pink{color:var(--pink)}
+
+/* FILTERS */
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.fc{height:30px;padding:0 14px;border:1px solid var(--border2);border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface2);color:var(--text2);transition:all .2s;font-family:'DM Sans',sans-serif}
+.fc:hover{border-color:var(--border3);color:var(--text)}
+.fc.on{background:var(--purple-dim);color:var(--purple2);border-color:var(--purple);box-shadow:0 0 8px var(--purple-glow)}
+.sort-sel{height:30px;padding:0 10px;border:1px solid var(--border2);border-radius:var(--rs);font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text2);background:var(--surface2);cursor:pointer;outline:none}
+.sort-sel option{background:var(--surface2)}
+
+/* CLIENT CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.cc{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .2s}
+.cc:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.cc.fav{border-color:#f59e0b50;box-shadow:0 0 16px #f59e0b15}
+.cc-bar{height:2px}
+.s-novo .cc-bar{background:var(--border)}
+.s-contatado .cc-bar{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+.s-interessado .cc-bar{background:linear-gradient(90deg,var(--green),#34d399)}
+.s-fechado .cc-bar{background:linear-gradient(90deg,var(--purple3),var(--purple2))}
+.s-sem-interesse .cc-bar{background:linear-gradient(90deg,var(--red),var(--pink))}
+.cc-head{padding:14px 16px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid var(--border)}
+.av{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;font-family:'Syne',sans-serif}
+.av1{background:linear-gradient(135deg,#4f46e520,#8b5cf620);color:#a78bfa}
+.av2{background:linear-gradient(135deg,#06966820,#10b98120);color:#34d399}
+.av3{background:linear-gradient(135deg,#d9770620,#f59e0b20);color:#fbbf24}
+.av4{background:linear-gradient(135deg,#be185d20,#ec489920);color:#f472b6}
+.av5{background:linear-gradient(135deg,#0e748120,#06b6d420);color:#22d3ee}
+.av6{background:linear-gradient(135deg,#dc262620,#f43f5e20);color:#fb7185}
+.cc-info{flex:1;min-width:0}
+.cc-name{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Syne',sans-serif}
+.cc-type{font-size:11px;color:var(--text3);margin-top:1px}
+.cc-tags{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.5px}
+.t-novo{background:var(--surface3);color:var(--text3)}
+.t-contatado{background:#3b82f615;color:#60a5fa;border:1px solid #3b82f625}
+.t-interessado{background:var(--green-dim);color:#34d399;border:1px solid #10b98125}
+.t-fechado{background:var(--purple-dim);color:var(--purple2);border:1px solid var(--purple-glow)}
+.t-sem-interesse{background:var(--red-dim);color:#fb7185;border:1px solid #f43f5e25}
+.t-atendido{background:#065f4615;color:#34d399;border:1px solid #06b86025}
+.s-atendido .cc-bar{background:linear-gradient(90deg,#10b981,#34d399)}
+.cc.s-atendido{opacity:.7}
+.cc.s-atendido:hover{opacity:1}
+.status-btn{flex:1;min-width:70px;height:28px;border-radius:var(--rs);font-size:10px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);transition:all .2s;text-align:center;padding:0 6px}
+.status-btn:hover{background:var(--surface3);color:var(--text)}
+.status-btn.sb-atendido{background:#10b98120;color:#34d399;border-color:#10b98135}
+.status-btn.sb-nao-atendido{background:var(--red-dim);color:#fb7185;border-color:#f43f5e35}
+.status-btn.sb-ativo{border-width:2px}
+.atend-strip{display:flex;gap:5px;padding:8px 14px;border-top:1px solid var(--border);background:var(--surface2)}
+.t-fav{background:#f59e0b15;color:#fbbf24;border:1px solid #f59e0b25}
+.cc-rating{text-align:right;flex-shrink:0}
+.cc-stars{color:#f59e0b;font-size:10px;letter-spacing:1px}
+.cc-rnum{font-size:13px;font-weight:800;color:var(--text);font-family:'Syne',sans-serif}
+.cc-rcnt{font-size:10px;color:var(--text3)}
+.cc-body{padding:12px 16px}
+.ir{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);margin-bottom:6px;line-height:1.4}
+.ir:last-child{margin-bottom:0}
+.ii{width:14px;flex-shrink:0;margin-top:1px;text-align:center;font-size:12px}
+.iv{color:var(--text)}
+.il{color:var(--purple2);cursor:pointer}
+.il:hover{text-decoration:underline}
+.open-y{font-size:9px;font-weight:700;background:var(--green-dim);color:#34d399;padding:1px 6px;border-radius:99px;margin-left:5px}
+.open-n{font-size:9px;font-weight:700;background:var(--red-dim);color:#fb7185;padding:1px 6px;border-radius:99px;margin-left:5px}
+.cc-nota{font-size:11px;color:var(--text3);padding:0 16px 10px;font-style:italic;cursor:pointer;border-top:1px solid var(--border);padding-top:8px}
+.cc-nota:hover{color:var(--text2)}
+.cc-foot{padding:10px 16px;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+.bc{flex:1;min-width:54px;height:30px;border:1px solid var(--border2);background:transparent;color:var(--text2);border-radius:var(--rs);font-size:11px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:all .2s}
+.bc:hover{background:var(--surface2);color:var(--text);border-color:var(--border3)}
+.bc.on{background:var(--purple-dim);color:var(--purple2);border-color:var(--purple)}
+
+/* LOADING */
+.loading{display:none;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-bottom:16px;font-size:13px;color:var(--text2)}
+.spinner{width:18px;height:18px;border:2px solid var(--surface3);border-top-color:var(--purple);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ALERTS */
+.alert{border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:14px;display:none;align-items:center;gap:10px}
+.alert-err{background:var(--red-dim);border:1px solid #f43f5e30;color:#fb7185}
+.alert-ok{background:var(--green-dim);border:1px solid #10b98130;color:#34d399}
+
+/* EMPTY */
+.empty{text-align:center;padding:80px 24px;color:var(--text3)}
+.empty-icon{width:60px;height:60px;background:var(--surface2);border:1px solid var(--border);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:24px}
+.empty-title{font-size:16px;font-weight:700;color:var(--text2);margin-bottom:6px;font-family:'Syne',sans-serif}
+.empty-desc{font-size:13px;color:var(--text3)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:100;align-items:center;justify-content:center}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;width:480px;max-width:92vw;max-height:85vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.6)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:800;font-family:'Syne',sans-serif}
+.modal-x{width:28px;height:28px;border:none;background:var(--surface2);cursor:pointer;color:var(--text3);border-radius:8px;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-x:hover{background:var(--red-dim);color:var(--red)}
+.modal-body{padding:20px}
+
+/* ADMIN TABLE */
+.adm-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.adm-tbl th{text-align:left;padding:10px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2)}
+.adm-tbl td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.adm-tbl tr:hover td{background:var(--surface2)}
+.adm-tbl tr:last-child td{border-bottom:none}
+
+/* PLAN TAGS */
+.pt{display:inline-flex;align-items:center;font-size:9px;font-weight:700;padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.5px}
+.pt-basico{background:#3b82f615;color:#60a5fa;border:1px solid #3b82f625}
+.pt-pro{background:var(--purple-dim);color:var(--purple2);border:1px solid var(--purple-glow)}
+.pt-ilimitado{background:#f59e0b15;color:#fbbf24;border:1px solid #f59e0b25}
+.pt-admin{background:var(--red-dim);color:#fb7185;border:1px solid var(--red-dim)}
+.pt-pendente{background:var(--surface3);color:var(--text3)}
+
+/* HIST */
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s}
+.hist-item:hover{border-color:var(--border2);background:var(--surface2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:12px;padding:12px 18px;font-size:13px;z-index:999;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:900px){
+  .sidebar{width:56px}.sb-top,.nav-section,.nav-item span,.sb-name,.sb-plan-badge,.user-info,.btn-logout,.usage-wrap,.expira-bar{display:none}
+  .nav-item{justify-content:center;padding:12px}.main{margin-left:56px}
+  .form-grid{grid-template-columns:1fr 1fr}.stats-grid{grid-template-columns:1fr 1fr}.cards-grid{grid-template-columns:1fr}
+  .feat-grid,.plan-grid,.how-steps{grid-template-columns:1fr}.hero h1{font-size:36px}
+  .lnav{padding:16px 20px}.lfooter{padding:24px 20px;flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- ══════════ LANDING ══════════ -->
+<div id="landingPage" class="landing">
+  <nav class="lnav">
+    <div class="lnav-brand">
+      <div class="lnav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div class="lnav-name">ProspectAI</div>
+    </div>
+    <div class="lnav-right">
+      <button class="btn-ghost" onclick="irLogin()">Entrar</button>
+      <button class="btn-glow" onclick="irRegistro()">Começar grátis →</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-pill">🗺️ Powered by Google Maps</div>
+    <h1>Encontre clientes em qualquer cidade do Brasil</h1>
+    <p class="hero-sub">Busque negócios por profissão e cidade. Veja telefone, avaliação e abra o WhatsApp com um clique.</p>
+    <div class="hero-cta">
+      <button class="btn-hero-primary" onclick="irRegistro()">Começar agora — grátis <span>→</span></button>
+      <button class="btn-hero-ghost" onclick="irLogin()">Já tenho conta</button>
+    </div>
+
+    <div class="hero-demo">
+      <div class="demo-glow"></div>
+      <div class="demo-card">
+        <div class="demo-bar"><div class="demo-dots"><div class="demo-dot"></div><div class="demo-dot"></div><div class="demo-dot"></div></div><div class="demo-url">prospectai.com.br — dentista em Duque de Caxias</div></div>
+        <div class="demo-content">
+          <div class="demo-result"><div class="demo-av" style="background:linear-gradient(135deg,#4f46e520,#8b5cf620);color:#a78bfa">OD</div><div class="demo-name">Odonto Caxias</div><div class="demo-addr">📍 Rua 25 de Agosto, 140</div><div class="demo-stars">★★★★★</div><div style="margin-top:6px"><span class="demo-tag">Aberto</span></div></div>
+          <div class="demo-result"><div class="demo-av" style="background:linear-gradient(135deg,#06966820,#10b98120);color:#34d399">DS</div><div class="demo-name">Dr. Souza Odonto</div><div class="demo-addr">📍 Av. Presidente Vargas, 800</div><div class="demo-stars">★★★★☆</div><div style="margin-top:6px"><span class="demo-tag">4.2 ★</span></div></div>
+          <div class="demo-result"><div class="demo-av" style="background:linear-gradient(135deg,#be185d20,#ec489920);color:#f472b6">CS</div><div class="demo-name">Clínica Sorriso</div><div class="demo-addr">📍 Rua Nilo Peçanha, 215</div><div class="demo-stars">★★★★★</div><div style="margin-top:6px"><span class="demo-tag">60+ avaliações</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num">60+</div><div class="stat-lbl">Resultados por busca</div></div>
+    <div class="stat-item"><div class="stat-num">20</div><div class="stat-lbl">Cidades mapeadas</div></div>
+    <div class="stat-item"><div class="stat-num">5×</div><div class="stat-lbl">Mais resultados no Turbo</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-lbl">Dados reais do Google</div></div>
+  </div>
+
+  <div class="features">
+    <span class="sec-label">Funcionalidades</span>
+    <h2 class="sec-title">Tudo para prospectar clientes</h2>
+    <p class="sec-sub">Uma ferramenta completa para encontrar, organizar e contatar seus clientes.</p>
+    <div class="feat-grid">
+      <div class="feat-item"><span class="feat-emoji">🗺️</span><div class="feat-title">Dados reais do Google Maps</div><div class="feat-desc">Telefone, endereço, avaliação, horário de funcionamento e site de cada estabelecimento.</div></div>
+      <div class="feat-item"><span class="feat-emoji">⚡</span><div class="feat-title">Modo Turbo por bairros</div><div class="feat-desc">Busca em todos os bairros automaticamente. Encontre 5× mais resultados que a busca normal.</div></div>
+      <div class="feat-item"><span class="feat-emoji">💬</span><div class="feat-title">WhatsApp com 1 clique</div><div class="feat-desc">Abra conversa no WhatsApp direto da plataforma. Copie o telefone em segundos.</div></div>
+      <div class="feat-item"><span class="feat-emoji">📊</span><div class="feat-title">CRM básico integrado</div><div class="feat-desc">Marque status, adicione notas e favoritos. Controle sua prospecção com facilidade.</div></div>
+      <div class="feat-item"><span class="feat-emoji">📥</span><div class="feat-title">Exportar para Excel</div><div class="feat-desc">Exporte todos os resultados com status e notas para uma planilha CSV completa.</div></div>
+      <div class="feat-item"><span class="feat-emoji">🔍</span><div class="feat-title">Busca múltipla</div><div class="feat-desc">Busque várias profissões em várias cidades de uma vez. Economize horas de trabalho.</div></div>
+    </div>
+  </div>
+
+  <div class="pricing">
+    <span class="sec-label">Planos</span>
+    <h2 class="sec-title">Simples e transparente</h2>
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div class="plan-name">Básico</div>
+        <div class="plan-price">R$49<span>/mês</span></div>
+        <div class="plan-desc">Para começar a prospectar</div>
+        <ul class="plan-feats">
+          <li><span class="pf-check">✓</span>50 buscas por mês</li>
+          <li><span class="pf-check">✓</span>Dados completos do Maps</li>
+          <li><span class="pf-check">✓</span>Exportar CSV</li>
+          <li><span class="pf-check">✓</span>Notas e status CRM</li>
+          <li><span class="pf-x">✗</span><span style="color:var(--text3)">Modo Turbo</span></li>
+        </ul>
+        <button class="btn-plan bp-outline" onclick="irRegistroPlano('basico')">Começar no Básico</button>
+      </div>
+      <div class="plan-card featured">
+        <div class="featured-badge">⭐ Mais popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">R$97<span>/mês</span></div>
+        <div class="plan-desc">Para prospecção séria</div>
+        <ul class="plan-feats">
+          <li><span class="pf-check">✓</span>200 buscas por mês</li>
+          <li><span class="pf-check">✓</span>Dados completos do Maps</li>
+          <li><span class="pf-check">✓</span>Exportar CSV</li>
+          <li><span class="pf-check">✓</span>Notas e status CRM</li>
+          <li><span class="pf-check">✓</span><strong>Modo Turbo</strong></li>
+        </ul>
+        <button class="btn-plan bp-featured" onclick="irRegistroPlano('pro')">Assinar Pro</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Ilimitado</div>
+        <div class="plan-price">R$197<span>/mês</span></div>
+        <div class="plan-desc">Para equipes e agências</div>
+        <ul class="plan-feats">
+          <li><span class="pf-check">✓</span>Buscas ilimitadas</li>
+          <li><span class="pf-check">✓</span>Dados completos do Maps</li>
+          <li><span class="pf-check">✓</span>Exportar CSV</li>
+          <li><span class="pf-check">✓</span>Notas e status CRM</li>
+          <li><span class="pf-check">✓</span><strong>Modo Turbo</strong></li>
+        </ul>
+        <button class="btn-plan bp-outline" onclick="irRegistroPlano('ilimitado')">Assinar Ilimitado</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="how">
+    <div class="how-inner">
+      <span class="sec-label">Como funciona</span>
+      <h2 class="sec-title">4 passos simples</h2>
+      <div class="how-steps">
+        <div class="how-step"><div class="how-num">1</div><div class="how-title">Digite a profissão</div><div class="how-desc">Dentista, padaria, advogado, academia — qualquer segmento.</div></div>
+        <div class="how-step"><div class="how-num">2</div><div class="how-title">Escolha a cidade</div><div class="how-desc">Qualquer cidade do Brasil. Com bairro é ainda mais preciso.</div></div>
+        <div class="how-step"><div class="how-num">3</div><div class="how-title">Veja os resultados</div><div class="how-desc">Telefone, endereço, avaliação e horário de todos.</div></div>
+        <div class="how-step"><div class="how-num">4</div><div class="how-title">Entre em contato</div><div class="how-desc">WhatsApp direto ou exporte para Excel e comece a vender.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="faq-wrap">
+    <span class="sec-label">FAQ</span>
+    <h2 class="sec-title" style="margin-bottom:28px">Perguntas frequentes</h2>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Preciso de cartão para começar? <span class="faq-arrow">▾</span></div><div class="faq-a">Você cria sua conta gratuitamente. O pagamento é feito via MercadoPago (PIX, cartão ou boleto) ao escolher um plano.</div></div>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Os dados são atualizados? <span class="faq-arrow">▾</span></div><div class="faq-a">Sim! Buscamos em tempo real no Google Places API. Os dados são sempre os mais recentes do Google Maps.</div></div>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">O que é o Modo Turbo? <span class="faq-arrow">▾</span></div><div class="faq-a">Busca em cada bairro da cidade separadamente, encontrando 5× mais resultados. Disponível nos planos Pro e Ilimitado.</div></div>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Posso cancelar quando quiser? <span class="faq-arrow">▾</span></div><div class="faq-a">Sim, sem contrato de fidelidade. Cancele quando quiser e seu acesso permanece até o fim do período pago.</div></div>
+  </div>
+
+  <footer class="lfooter">
+    <div class="lfooter-brand">
+      <div class="lnav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <span style="font-size:14px;font-weight:700;color:var(--text)">ProspectAI</span>
+    </div>
+    <p>© 2025 ProspectAI · Dados reais do Google Maps · Suporte via WhatsApp</p>
+  </footer>
+</div>
+
+<!-- ══════════ AUTH ══════════ -->
+<div id="authPage" class="auth-page" style="display:none">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div class="auth-title" id="authTitle">Entrar</div>
+      <div class="auth-sub" id="authSub">Acesse sua conta ProspectAI</div>
+    </div>
+    <div id="fLogin">
+      <div class="f-field"><label class="f-label">Email</label><input type="email" class="f-input" id="lEmail" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')fazerLogin()"/></div>
+      <div class="f-field"><label class="f-label">Senha</label><input type="password" class="f-input" id="lSenha" placeholder="••••••••" onkeydown="if(event.key==='Enter')fazerLogin()"/></div>
+      <div class="alert alert-err" id="lErr" style="margin-bottom:12px"></div>
+      <button class="btn-auth" id="btnLogin" onclick="fazerLogin()">Entrar na conta</button>
+      <div class="auth-switch">Não tem conta? <a onclick="showReg()">Criar agora</a> · <a onclick="irLanding()">Voltar</a></div>
+    </div>
+    <div id="fReg" style="display:none">
+      <div class="f-field"><label class="f-label">Nome</label><input type="text" class="f-input" id="rNome" placeholder="Seu nome completo"/></div>
+      <div class="f-field"><label class="f-label">Email</label><input type="email" class="f-input" id="rEmail" placeholder="seu@email.com"/></div>
+      <div class="f-field"><label class="f-label">Senha</label><input type="password" class="f-input" id="rSenha" placeholder="Mínimo 6 caracteres"/></div>
+      <div class="alert alert-err" id="rErr" style="margin-bottom:12px"></div>
+      <button class="btn-auth" id="btnReg" onclick="fazerReg()">Criar conta grátis</button>
+      <div class="auth-switch">Já tem conta? <a onclick="showLogin()">Entrar</a> · <a onclick="irLanding()">Voltar</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PLANO ══════════ -->
+<div id="planoPage" class="plano-page" style="display:none">
+  <div class="plano-box">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:22px;font-weight:800;font-family:'Syne',sans-serif;letter-spacing:-.5px">Escolha seu plano</div>
+      <div style="font-size:13px;color:var(--text3);margin-top:4px;font-weight:300">Acesso imediato após o pagamento</div>
+    </div>
+    <div class="plan-sel-grid">
+      <div class="psg sel" onclick="selPlano('basico',this)"><div class="psg-nome">Básico</div><div class="psg-preco">R$49/mês</div><div style="font-size:10px;color:var(--text3);margin-top:3px">50 buscas</div></div>
+      <div class="psg" onclick="selPlano('pro',this)"><div class="psg-nome">Pro ⭐</div><div class="psg-preco">R$97/mês</div><div style="font-size:10px;color:var(--text3);margin-top:3px">200 + Turbo</div></div>
+      <div class="psg" onclick="selPlano('ilimitado',this)"><div class="psg-nome">Ilimitado</div><div class="psg-preco">R$197/mês</div><div style="font-size:10px;color:var(--text3);margin-top:3px">∞ + Turbo</div></div>
+    </div>
+    <input type="hidden" id="planoSel" value="basico"/>
+    <div class="alert alert-err" id="planoErr" style="margin-bottom:12px"></div>
+    <button class="btn-auth" id="btnPagar" onclick="iniciarPagamento()">Ir para pagamento →</button>
+    <div style="text-align:center;font-size:12px;color:var(--text3);margin-top:10px">PIX · Cartão · Boleto via MercadoPago</div>
+    <div style="text-align:center;margin-top:14px"><a style="font-size:12px;color:var(--text3);cursor:pointer" onclick="logout()">Sair da conta</a></div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="appPage" class="layout" style="display:none">
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand">
+        <div class="sb-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div>
+          <div class="sb-name">ProspectAI</div>
+          <div class="sb-plan-badge" id="planBadge">Pro</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-section">Busca</div>
+      <button class="nav-item active" onclick="showPage('busca')" id="nav-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Buscar Clientes</span></button>
+      <button class="nav-item" onclick="showPage('multipla')" id="nav-multipla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Busca Múltipla</span></button>
+      <div class="nav-section">Conta</div>
+      <button class="nav-item" onclick="showPage('historico')" id="nav-historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 0 .5-4.5"/><polyline points="3 3 3.05 11 11 11"/></svg><span>Histórico</span></button>
+      <button class="nav-item" onclick="showPage('perfil')" id="nav-perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Meu Perfil</span></button>
+      <div id="adminNav" style="display:none">
+        <div class="nav-section">Admin</div>
+        <button class="nav-item" onclick="showPage('admin')" id="nav-admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Usuários</span><span class="nav-badge" id="totalUsers">0</span></button>
+        <button class="nav-item" onclick="showPage('financeiro')" id="nav-financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Financeiro</span></button>
+        <button class="nav-item" onclick="showPage('config')" id="nav-config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg><span>Configurações</span></button>
+      </div>
+    </nav>
+    <div class="sb-bottom">
+      <div id="expiraBar" class="expira-bar expira-ok" style="display:none"></div>
+      <div class="usage-wrap">
+        <div class="usage-header"><span>Buscas usadas</span><span id="usageTxt">0/50</span></div>
+        <div class="usage-track"><div class="usage-fill" id="usageFill" style="width:0%"></div></div>
+      </div>
+      <div class="user-row">
+        <div class="user-av" id="userAv">?</div>
+        <div class="user-info"><div class="user-name" id="userName">...</div><div class="user-email" id="userEmail">...</div></div>
+        <button class="btn-logout" onclick="logout()" title="Sair"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="tb-left"><div class="tb-title" id="pageTitle">Buscar Clientes</div><div class="tb-sub" id="pageSub">Encontre negócios no Google Maps</div></div>
+      <div id="topActions" style="display:flex;gap:8px"></div>
+    </div>
+    <div class="content">
+
+      <!-- BUSCA -->
+      <div id="page-busca">
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label>Profissão *</label><input type="text" id="prof" placeholder="ex: dentista, padaria..."/></div>
+            <div class="field"><label>Cidade *</label><input type="text" id="cidade" placeholder="ex: Duque de Caxias..."/></div>
+            <div class="field"><label>Bairro</label><input type="text" id="bairro" placeholder="ex: Centro..."/></div>
+          </div>
+          <div class="search-row">
+            <button class="btn-search" id="btnBuscar" onclick="buscar()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Buscar agora</button>
+            <button class="btn btn-turbo" id="btnTurbo" onclick="abrirTurbo()">⚡ Modo Turbo</button>
+            <button class="btn" onclick="limpar()">Limpar</button>
+          </div>
+          <div class="turbo-panel" id="turboPanel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div><strong style="font-size:13px;color:var(--purple2)">⚡ Modo Turbo</strong><div style="font-size:12px;color:var(--text3);margin-top:2px;font-weight:300">Busca em cada bairro para encontrar mais resultados</div></div>
+              <button class="btn btn-sm" onclick="fecharTurbo()">✕</button>
+            </div>
+            <div id="turboLoadMsg" style="font-size:12px;color:var(--text3);display:none">Carregando bairros...</div>
+            <div id="turboBairros" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;min-height:32px"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button onclick="buscarTurbo()" style="height:36px;padding:0 18px;background:linear-gradient(135deg,#4c1d95,var(--purple3));color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;box-shadow:0 0 16px var(--purple-glow)">⚡ Iniciar</button>
+              <button class="btn btn-sm" onclick="selTodos(true)">Todos</button>
+              <button class="btn btn-sm" onclick="selTodos(false)">Nenhum</button>
+            </div>
+            <div id="turboProgEl" style="display:none;margin-top:14px;padding:14px 16px;background:var(--purple-dim);border:1px solid var(--purple-glow);border-radius:12px">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--purple2)"><span id="turboMsg2">Buscando...</span><span id="turboCtd">0 encontrados</span></div>
+              <div class="prog-wrap"><div class="prog-fill" id="progBar"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3)"><span id="progBairro">-</span><span id="progPct">0%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="alert alert-err" id="alertErr"><span id="alertErrMsg"></span></div>
+        <div class="loading" id="loading"><div class="spinner"></div><span id="loadMsg">Buscando no Google Maps...</span></div>
+        <div id="statsArea" style="display:none"><div class="stats-grid" id="statsGrid"></div></div>
+        <div id="resultsArea"><div class="empty"><div class="empty-icon">🗺️</div><div class="empty-title">Nenhuma busca ainda</div><div class="empty-desc">Preencha os campos acima e clique em Buscar agora</div></div></div>
+      </div>
+
+      <!-- MÚLTIPLA -->
+      <div id="page-multipla" style="display:none">
+        <div class="card">
+          <div style="font-size:16px;font-weight:800;font-family:'Syne',sans-serif;margin-bottom:4px">Busca Múltipla</div>
+          <div style="font-size:13px;color:var(--text3);margin-bottom:16px;font-weight:300">Busque várias profissões e cidades de uma vez</div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr">
+            <div class="field"><label>Profissão (pressione Enter)</label><input type="text" id="mProf" placeholder="ex: dentista" onkeydown="addTag(event,'p')"/></div>
+            <div class="field"><label>Cidade (pressione Enter)</label><input type="text" id="mCidade" placeholder="ex: Duque de Caxias" onkeydown="addTag(event,'c')"/></div>
+          </div>
+          <div style="margin-bottom:12px"><div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px">Profissões</div><div id="tagsP" style="display:flex;flex-wrap:wrap;gap:5px;min-height:30px"></div></div>
+          <div style="margin-bottom:16px"><div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px">Cidades</div><div id="tagsC" style="display:flex;flex-wrap:wrap;gap:5px;min-height:30px"></div></div>
+          <div class="search-row"><button class="btn-search" id="btnMulti" onclick="buscarMulti()">⚡ Buscar tudo</button><button class="btn" onclick="limparMulti()">Limpar</button></div>
+        </div>
+        <div class="alert alert-err" id="alertMultiErr"><span id="alertMultiErrMsg"></span></div>
+        <div class="loading" id="loadingMulti"><div class="spinner"></div><span id="loadMultiMsg">Buscando...</span></div>
+        <div id="resultsMulti"><div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">Adicione profissões e cidades</div><div class="empty-desc">Digite e pressione Enter para adicionar</div></div></div>
+      </div>
+
+      <!-- HISTÓRICO -->
+      <div id="page-historico" style="display:none"><div id="histList"></div></div>
+
+      <!-- PERFIL -->
+      <div id="page-perfil" style="display:none">
+        <div class="card" style="max-width:480px">
+          <div style="font-size:16px;font-weight:800;font-family:'Syne',sans-serif;margin-bottom:18px">Meu Perfil</div>
+          <div id="perfilInfo" style="margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--border)"></div>
+          <div style="font-size:14px;font-weight:700;font-family:'Syne',sans-serif;margin-bottom:14px">Trocar senha</div>
+          <div class="f-field"><label class="f-label">Senha atual</label><input type="password" class="f-input" id="pSenhaAt" placeholder="••••••••"/></div>
+          <div class="f-field"><label class="f-label">Nova senha</label><input type="password" class="f-input" id="pNovaSenha" placeholder="••••••••"/></div>
+          <div class="alert alert-err" id="perfilErr" style="margin-bottom:10px"></div>
+          <div class="alert alert-ok" id="perfilOk" style="margin-bottom:10px"></div>
+          <button class="btn btn-primary" style="height:40px" onclick="trocarSenha()">Salvar nova senha</button>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="page-admin" style="display:none">
+        <div class="stats-grid" style="margin-bottom:20px">
+          <div class="stat-card"><div class="stat-label">Total usuários</div><div class="stat-value sv-purple" id="sTot">0</div></div>
+          <div class="stat-card"><div class="stat-label">Ativos</div><div class="stat-value sv-green" id="sAt">0</div></div>
+          <div class="stat-card"><div class="stat-label">Plano Pro</div><div class="stat-value sv-pink" id="sPro">0</div></div>
+          <div class="stat-card"><div class="stat-label">Ilimitado</div><div class="stat-value sv-yellow" id="sIlim">0</div></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between"><div style="font-size:15px;font-weight:800;font-family:'Syne',sans-serif">Usuários cadastrados</div><button class="btn btn-primary btn-sm" onclick="abrirNovoUser()">+ Novo usuário</button></div>
+          <div style="overflow-x:auto"><table class="adm-tbl"><thead><tr><th>Nome</th><th>Email</th><th>Plano</th><th>Buscas</th><th>Expira</th><th>Status</th><th>Ações</th></tr></thead><tbody id="adminTbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- FINANCEIRO -->
+      <div id="page-financeiro" style="display:none">
+        <div class="stats-grid" style="margin-bottom:20px;grid-template-columns:1fr 1fr">
+          <div class="stat-card"><div class="stat-label">Receita total</div><div class="stat-value sv-green" id="fReceita">R$0</div></div>
+          <div class="stat-card"><div class="stat-label">Pagamentos</div><div class="stat-value sv-purple" id="fPags">0</div></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:15px;font-weight:800;font-family:'Syne',sans-serif">Histórico de pagamentos</div>
+          <div style="overflow-x:auto"><table class="adm-tbl"><thead><tr><th>Data</th><th>Plano</th><th>Valor</th><th>Status</th></tr></thead><tbody id="finTbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <div id="page-config" style="display:none">
+        <div class="card" style="max-width:520px">
+          <div style="font-size:16px;font-weight:800;font-family:'Syne',sans-serif;margin-bottom:4px">Google Places API Key</div>
+          <div style="font-size:13px;color:var(--text3);margin-bottom:18px;font-weight:300">Usada por todos os usuários da plataforma</div>
+          <div class="f-field"><label class="f-label">API Key</label><input type="password" class="f-input" id="cfgKey" placeholder="AIzaSy..."/></div>
+          <button class="btn btn-primary" style="height:40px" onclick="salvarCfg()">Salvar configuração</button>
+          <div style="margin-top:22px;padding-top:20px;border-top:1px solid var(--border)">
+            <div style="font-size:13px;font-weight:700;margin-bottom:10px;font-family:'Syne',sans-serif">Variáveis de ambiente</div>
+            <pre style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:11px;line-height:2;overflow-x:auto;color:var(--text2)">MP_TOKEN=seu_token_mercadopago
+SMTP_HOST=smtp.gmail.com
+SMTP_USER=seu@gmail.com
+SMTP_PASS=senha_de_app
+BASE_URL=https://seudominio.com.br
+JWT_SECRET=senha_secreta_forte</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODAL NOTA -->
+<div class="modal-overlay" id="modalNota" onclick="if(event.target.id==='modalNota')fecharNota()">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="mNotaTit">Nota do cliente</div><button class="modal-x" onclick="fecharNota()">✕</button></div>
+    <div class="modal-body">
+      <div class="f-field" style="margin-bottom:14px"><label class="f-label">Status</label>
+        <select id="mStatus" style="width:100%;height:42px;padding:0 14px;border:1px solid var(--border2);border-radius:var(--rs);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--surface2);color:var(--text);outline:none">
+          <option value="novo">🆕 Novo</option><option value="contatado">📞 Contatado</option><option value="interessado">🔥 Interessado</option><option value="atendido">✅ Atendido</option><option value="fechado">💰 Fechado (cliente)</option><option value="sem-interesse">❌ Sem interesse</option>
+        </select>
+      </div>
+      <div class="f-field" style="margin-bottom:16px"><label class="f-label">Observações</label>
+        <textarea id="mNotaTxt" style="width:100%;padding:12px 14px;border:1px solid var(--border2);border-radius:var(--rs);font-size:13px;font-family:'DM Sans',sans-serif;resize:none;color:var(--text);background:var(--surface2);outline:none;line-height:1.6;transition:all .2s" rows="4" placeholder="Ex: Ligar terça às 10h, dono se chama João..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px"><button class="btn btn-primary" style="height:40px" onclick="salvarNota()">Salvar nota</button><button class="btn" style="height:40px" onclick="fecharNota()">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVO USER -->
+<div class="modal-overlay" id="modalUser" onclick="if(event.target.id==='modalUser')fecharUser()">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">Novo usuário</div><button class="modal-x" onclick="fecharUser()">✕</button></div>
+    <div class="modal-body">
+      <div class="f-field"><label class="f-label">Nome</label><input type="text" class="f-input" id="uNome" placeholder="Nome completo"/></div>
+      <div class="f-field"><label class="f-label">Email</label><input type="email" class="f-input" id="uEmail" placeholder="email@exemplo.com"/></div>
+      <div class="f-field"><label class="f-label">Senha</label><input type="password" class="f-input" id="uSenha" placeholder="••••••••"/></div>
+      <div class="f-field"><label class="f-label">Plano</label>
+        <select id="uPlano" style="width:100%;height:42px;padding:0 14px;border:1px solid var(--border2);border-radius:var(--rs);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--surface2);color:var(--text);outline:none">
+          <option value="basico">Básico — 50 buscas</option><option value="pro">Pro — 200 buscas + Turbo</option><option value="ilimitado">Ilimitado + Turbo</option><option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="alert alert-err" id="uErr" style="margin-bottom:12px"></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-primary" style="height:40px" onclick="salvarUser()">Criar usuário</button><button class="btn" style="height:40px" onclick="fecharUser()">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let TOKEN=localStorage.getItem('bk_token')||'';
+let ME=JSON.parse(localStorage.getItem('bk_me')||'null');
+let resultadosAtivos=[],historico=JSON.parse(localStorage.getItem('bk_hist')||'[]');
+let filtros={aberto:false,comTelefone:false,favoritos:false,minRating:0,naoAtendido:false,atendido:false},ordenacao='padrao';
+let modalPlaceId=null,bairrosSel=[],turboRes=[],tagsP=[],tagsC=[];
+
+// Cache local de favoritos/notas/status
+let clienteCache=JSON.parse(localStorage.getItem('bk_cache')||'{}');
+function salvarCache(pid,dados){ clienteCache[pid]={...clienteCache[pid],...dados}; localStorage.setItem('bk_cache',JSON.stringify(clienteCache)); }
+function aplicarCache(results){ results.forEach(r=>{ if(clienteCache[r.place_id]){ const c=clienteCache[r.place_id]; if(c.status!==undefined) r.status=c.status; if(c.nota!==undefined) r.nota=c.nota; if(c.favorito!==undefined) r.favorito=c.favorito; } }); return results; }
+
+window.addEventListener('DOMContentLoaded',()=>{
+  ['prof','cidade','bairro'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('keydown',e=>{ if(e.key==='Enter') buscar(); }); });
+  if(TOKEN&&ME) rotear(); else irLanding();
+});
+
+function api(path,opts={}){ return fetch(path,{...opts,headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN,...(opts.headers||{})}}); }
+
+function rotear(){ if(!ME){irLanding();return;} if(ME.plano==='pendente'||!ME.plano){mostrarPlano();return;} mostrarApp(); }
+
+function irLanding(){ hide('authPage');hide('planoPage');hide('appPage');document.getElementById('landingPage').style.display='block'; }
+function irLogin(){ hide('landingPage');hide('fReg');document.getElementById('fLogin').style.display='block';hide('planoPage');hide('appPage');document.getElementById('authPage').style.display='flex'; document.getElementById('authTitle').textContent='Entrar'; document.getElementById('authSub').textContent='Acesse sua conta ProspectAI'; }
+function irRegistro(){ irRegistroPlano('basico'); }
+function irRegistroPlano(p){ hide('landingPage');hide('fLogin');document.getElementById('fReg').style.display='block';hide('planoPage');hide('appPage');document.getElementById('authPage').style.display='flex'; document.getElementById('authTitle').textContent='Criar conta grátis'; document.getElementById('authSub').textContent='Sem cartão de crédito'; }
+function showReg(){ hide('fLogin');document.getElementById('fReg').style.display='block'; document.getElementById('authTitle').textContent='Criar conta'; }
+function showLogin(){ hide('fReg');document.getElementById('fLogin').style.display='block'; document.getElementById('authTitle').textContent='Entrar'; }
+function mostrarPlano(){ hide('landingPage');hide('authPage');hide('appPage');document.getElementById('planoPage').style.display='flex'; }
+function mostrarApp(){ hide('landingPage');hide('authPage');hide('planoPage');document.getElementById('appPage').style.display='flex'; atualizarUI(); if(ME?.plano==='admin'){ document.getElementById('adminNav').style.display='block'; carregarAdmin(); } renderHist(); }
+function hide(id){ const el=document.getElementById(id); if(el) el.style.display='none'; }
+
+function atualizarUI(){
+  if(!ME) return;
+  document.getElementById('userName').textContent=ME.nome;
+  document.getElementById('userEmail').textContent=ME.email;
+  document.getElementById('userAv').textContent=ME.nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('planBadge').textContent=ME.planoNome+(ME.turbo?' ⚡':'');
+  const pct=ME.buscasLimit>=9999?2:Math.min(100,Math.round((ME.buscasUsadas/ME.buscasLimit)*100));
+  const fill=document.getElementById('usageFill');
+  fill.style.width=pct+'%'; fill.className='usage-fill'+(pct>=90?' full':pct>=70?' warn':'');
+  document.getElementById('usageTxt').textContent=ME.buscasLimit>=9999?ME.buscasUsadas+'/ ∞':ME.buscasUsadas+'/'+ME.buscasLimit;
+  if(!ME.turbo){ const bt=document.getElementById('btnTurbo'); bt.style.opacity='.4'; bt.title='Disponível no plano Pro e Ilimitado'; }
+  if(ME.expiraEm&&ME.plano!=='admin'){ const dias=Math.ceil((new Date(ME.expiraEm)-Date.now())/(86400000)); const bar=document.getElementById('expiraBar'); bar.style.display='block'; bar.textContent=dias>7?`✓ Válido por ${dias} dias`:dias>0?`⚠️ Expira em ${dias} dias`:'❌ Expirado'; bar.className='expira-bar '+(dias>7?'expira-ok':dias>0?'expira-warn':'expira-danger'); }
+}
+
+// AUTH
+async function fazerLogin(){ const email=document.getElementById('lEmail').value.trim(),senha=document.getElementById('lSenha').value; document.getElementById('btnLogin').disabled=true; document.getElementById('lErr').style.display='none'; try{ const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,senha})}); const d=await r.json(); if(!r.ok){ document.getElementById('lErr').textContent=d.error; document.getElementById('lErr').style.display='flex'; return; } TOKEN=d.token; ME=d.user; localStorage.setItem('bk_token',TOKEN); localStorage.setItem('bk_me',JSON.stringify(ME)); rotear(); }catch(_){ document.getElementById('lErr').textContent='Erro de conexão.'; document.getElementById('lErr').style.display='flex'; } finally{ document.getElementById('btnLogin').disabled=false; } }
+async function fazerReg(){ const nome=document.getElementById('rNome').value.trim(),email=document.getElementById('rEmail').value.trim(),senha=document.getElementById('rSenha').value; if(!nome||!email||!senha){ document.getElementById('rErr').textContent='Preencha todos os campos.'; document.getElementById('rErr').style.display='flex'; return; } document.getElementById('btnReg').disabled=true; document.getElementById('rErr').style.display='none'; try{ const r=await fetch('/api/auth/registro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,senha})}); const d=await r.json(); if(!r.ok){ document.getElementById('rErr').textContent=d.error; document.getElementById('rErr').style.display='flex'; return; } localStorage.setItem('bk_reg_email',email); localStorage.setItem('bk_reg_senha',senha); mostrarPlano(); }catch(_){ document.getElementById('rErr').textContent='Erro de conexão.'; document.getElementById('rErr').style.display='flex'; } finally{ document.getElementById('btnReg').disabled=false; } }
+function selPlano(p,el){ document.querySelectorAll('.psg').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); document.getElementById('planoSel').value=p; }
+async function iniciarPagamento(){ const plano=document.getElementById('planoSel').value; document.getElementById('btnPagar').disabled=true; document.getElementById('planoErr').style.display='none'; try{ const email=localStorage.getItem('bk_reg_email')||ME?.email||''; const senha=localStorage.getItem('bk_reg_senha')||''; let userId=ME?.id; if(!userId&&email&&senha){ try{ const lr=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,senha:'_PENDENTE_'})}); }catch(_){} } const r=await fetch('/api/pagamento/ativar-demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:userId||'',plano})}); const d=await r.json(); if(r.ok&&d.token){ TOKEN=d.token; ME=d.user; localStorage.setItem('bk_token',TOKEN); localStorage.setItem('bk_me',JSON.stringify(ME)); localStorage.removeItem('bk_reg_email'); localStorage.removeItem('bk_reg_senha'); mostrarApp(); mostrarToast('🎉 Bem-vindo ao ProspectAI!'); } else { document.getElementById('planoErr').textContent=d.error||'Erro ao processar.'; document.getElementById('planoErr').style.display='flex'; } }catch(_){ document.getElementById('planoErr').textContent='Erro de conexão.'; document.getElementById('planoErr').style.display='flex'; } finally{ document.getElementById('btnPagar').disabled=false; } }
+function logout(){ TOKEN='';ME=null; localStorage.removeItem('bk_token'); localStorage.removeItem('bk_me'); irLanding(); }
+
+// NAV
+function showPage(p){ ['busca','multipla','historico','perfil','admin','financeiro','config'].forEach(x=>{ const el=document.getElementById('page-'+x); if(el) el.style.display='none'; const n=document.getElementById('nav-'+x); if(n) n.classList.remove('active'); }); document.getElementById('page-'+p).style.display='block'; const n=document.getElementById('nav-'+p); if(n) n.classList.add('active'); const t={busca:['Buscar Clientes','Encontre negócios no Google Maps'],multipla:['Busca Múltipla','Várias profissões e cidades'],historico:['Histórico','Suas buscas anteriores'],perfil:['Meu Perfil','Dados da conta'],admin:['Usuários','Gerenciar clientes'],financeiro:['Financeiro','Pagamentos e receita'],config:['Configurações','API e integrações']}; const tt=t[p]||['','']; document.getElementById('pageTitle').textContent=tt[0]; document.getElementById('pageSub').textContent=tt[1]; document.getElementById('topActions').innerHTML=(p==='busca'&&resultadosAtivos.length)?`<button class="btn btn-primary btn-sm" onclick="exportarCSV(resultadosAtivos)">📥 Exportar</button>`:''; if(p==='perfil') renderPerfil(); if(p==='admin') carregarAdmin(); if(p==='financeiro') carregarFin(); }
+
+// BUSCA
+async function buscar(){ const prof=document.getElementById('prof').value.trim(),cidade=document.getElementById('cidade').value.trim(),bairro=document.getElementById('bairro').value.trim(); if(!prof||!cidade){ mostrarErro('Preencha profissão e cidade.'); return; } esconderErro(); setLoad(true); document.getElementById('statsArea').style.display='none'; document.getElementById('resultsArea').innerHTML=''; try{ const r=await api('/api/buscar?'+new URLSearchParams({prof,cidade,bairro})); const d=await r.json(); if(!r.ok) throw new Error(d.error); resultadosAtivos=aplicarCache(d.results||[]); await refreshMe(); renderResultados(resultadosAtivos,'resultsArea',true); salvarHist({prof,cidade,bairro,count:resultadosAtivos.length,results:resultadosAtivos}); showPage('busca'); }catch(e){ mostrarErro(e.message); } finally{ setLoad(false); } }
+
+// TURBO
+async function abrirTurbo(){ if(!ME?.turbo){ mostrarToast('⚡ Disponível nos planos Pro e Ilimitado'); return; } const prof=document.getElementById('prof').value.trim(),cidade=document.getElementById('cidade').value.trim(); if(!prof||!cidade){ mostrarErro('Preencha profissão e cidade primeiro.'); return; } esconderErro(); document.getElementById('turboPanel').style.display='block'; document.getElementById('turboLoadMsg').style.display='block'; document.getElementById('turboBairros').innerHTML=''; bairrosSel=[]; try{ const r=await api('/api/bairros?'+new URLSearchParams({cidade})); const d=await r.json(); bairrosSel=[...(d.bairros||[])]; renderBairros(d.bairros||[]); }catch(_){} document.getElementById('turboLoadMsg').style.display='none'; }
+function fecharTurbo(){ document.getElementById('turboPanel').style.display='none'; }
+function renderBairros(l){ document.getElementById('turboBairros').innerHTML=l.map(b=>`<button class="bchip ${bairrosSel.includes(b)?'on':''}" onclick="togB(this,'${b}')">${b}</button>`).join(''); }
+function togB(el,b){ if(bairrosSel.includes(b)) bairrosSel=bairrosSel.filter(x=>x!==b); else bairrosSel.push(b); el.classList.toggle('on',bairrosSel.includes(b)); }
+function selTodos(s){ document.querySelectorAll('.bchip').forEach(el=>{ el.classList.toggle('on',s); const b=el.textContent; if(s&&!bairrosSel.includes(b)) bairrosSel.push(b); }); if(!s) bairrosSel=[]; }
+async function buscarTurbo(){ const prof=document.getElementById('prof').value.trim(),cidade=document.getElementById('cidade').value.trim(); if(!bairrosSel.length){ mostrarErro('Selecione pelo menos um bairro.'); return; } fecharTurbo(); esconderErro(); document.getElementById('turboProgEl').style.display='block'; document.getElementById('btnBuscar').disabled=true; document.getElementById('btnTurbo').disabled=true; document.getElementById('statsArea').style.display='none'; document.getElementById('resultsArea').innerHTML=''; turboRes=[]; const vistos=new Set(); const tot=bairrosSel.length; for(let i=0;i<tot;i++){ const bairro=bairrosSel[i]; const pct=Math.round((i/tot)*100); document.getElementById('progBar').style.width=pct+'%'; document.getElementById('progPct').textContent=pct+'%'; document.getElementById('progBairro').textContent=`${i+1}/${tot}: ${bairro}`; document.getElementById('turboMsg2').textContent=`Buscando em ${bairro}...`; try{ const r=await api('/api/buscar-bairro?'+new URLSearchParams({prof,cidade,bairro})); const d=await r.json(); if(d.results){ let n=0; aplicarCache(d.results); d.results.forEach(x=>{ if(!vistos.has(x.place_id)){ vistos.add(x.place_id); turboRes.push(x); n++; } }); document.getElementById('turboCtd').textContent=turboRes.length+' encontrados'; if(n>0){ resultadosAtivos=[...turboRes]; renderResultados(resultadosAtivos,'resultsArea',true); } } }catch(_){} if(i<tot-1) await new Promise(r=>setTimeout(r,300)); } document.getElementById('progBar').style.width='100%'; document.getElementById('progPct').textContent='100%'; document.getElementById('turboMsg2').textContent='✅ Concluído!'; document.getElementById('btnBuscar').disabled=false; document.getElementById('btnTurbo').disabled=false; resultadosAtivos=[...turboRes]; renderResultados(resultadosAtivos,'resultsArea',true); await refreshMe(); salvarHist({prof,cidade,bairro:bairrosSel.join(', '),count:turboRes.length,results:turboRes}); mostrarToast(`⚡ Turbo finalizado! ${turboRes.length} clientes encontrados`); setTimeout(()=>{ document.getElementById('turboProgEl').style.display='none'; },5000); }
+
+// MÚLTIPLA
+function addTag(e,tipo){ if(e.key!=='Enter') return; const input=document.getElementById(tipo==='p'?'mProf':'mCidade'); const v=input.value.trim(); if(!v) return; if(tipo==='p'&&!tagsP.includes(v)) tagsP.push(v); if(tipo==='c'&&!tagsC.includes(v)) tagsC.push(v); renderTags(); input.value=''; }
+function renderTags(){ const mk=(t,arr,i)=>`<span style="display:inline-flex;align-items:center;gap:5px;background:var(--purple-dim);color:var(--purple2);border:1px solid var(--purple-glow);border-radius:99px;font-size:12px;font-weight:500;padding:3px 12px">${t}<button style="background:none;border:none;cursor:pointer;color:var(--purple2);font-size:14px;line-height:1" onclick="${arr}.splice(${i},1);renderTags()">×</button></span>`; document.getElementById('tagsP').innerHTML=tagsP.map((t,i)=>mk(t,'tagsP',i)).join(''); document.getElementById('tagsC').innerHTML=tagsC.map((t,i)=>mk(t,'tagsC',i)).join(''); }
+function limparMulti(){ tagsP=[];tagsC=[];renderTags(); }
+async function buscarMulti(){ if(!tagsP.length||!tagsC.length){ document.getElementById('alertMultiErrMsg').textContent='Adicione profissões e cidades.'; document.getElementById('alertMultiErr').style.display='flex'; return; } document.getElementById('alertMultiErr').style.display='none'; document.getElementById('btnMulti').disabled=true; document.getElementById('loadingMulti').style.display='flex'; document.getElementById('resultsMulti').innerHTML=''; const combos=[]; for(const p of tagsP) for(const c of tagsC) combos.push({prof:p,cidade:c}); let all=[]; for(let i=0;i<combos.length;i++){ const {prof,cidade}=combos[i]; document.getElementById('loadMultiMsg').textContent=`"${prof}" em ${cidade}... (${i+1}/${combos.length})`; try{ const r=await api('/api/buscar?'+new URLSearchParams({prof,cidade,bairro:''})); const d=await r.json(); if(r.ok&&d.results){ d.results.forEach(x=>{ x._busca=`${prof} — ${cidade}`; }); all=all.concat(d.results); } }catch(_){} if(i<combos.length-1) await new Promise(r=>setTimeout(r,1000)); } document.getElementById('loadingMulti').style.display='none'; document.getElementById('btnMulti').disabled=false; renderResultados(all,'resultsMulti',false); await refreshMe(); if(all.length) salvarHist({prof:tagsP.join(', '),cidade:tagsC.join(', '),bairro:'',count:all.length,results:all}); }
+
+// RENDER
+const AV=['av1','av2','av3','av4','av5','av6'];
+function ini(n){ return n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase(); }
+function stars(r){ const f=Math.round(r); return '★'.repeat(f)+'☆'.repeat(5-f); }
+function renderResultados(results,areaId,stats){ const area=document.getElementById(areaId); if(!results.length){ area.innerHTML=`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">Nenhum resultado</div><div class="empty-desc">Tente outros termos de busca</div></div>`; return; } if(stats) renderStats(results); const atendidos=['contatado','interessado','atendido','fechado','sem-interesse']; let f=results.filter(r=>{ if(filtros.aberto&&r.open!==true) return false; if(filtros.comTelefone&&!r.phone) return false; if(filtros.favoritos&&!r.favorito) return false; if(filtros.minRating>0&&(!r.rating||r.rating<filtros.minRating)) return false; if(filtros.naoAtendido&&atendidos.includes(r.status)) return false; if(filtros.atendido&&!atendidos.includes(r.status)) return false; return true; }); const arr=[...f]; const atendList=['contatado','interessado','atendido','fechado','sem-interesse']; if(ordenacao==='rating') arr.sort((a,b)=>(b.rating||0)-(a.rating||0)); else if(ordenacao==='reviews') arr.sort((a,b)=>(b.reviews||0)-(a.reviews||0)); else if(ordenacao==='az') arr.sort((a,b)=>a.name.localeCompare(b.name)); else if(ordenacao==='aberto') arr.sort((a,b)=>(b.open===true?1:0)-(a.open===true?1:0)); else if(ordenacao==='nao-atendido') arr.sort((a,b)=>{ const aN=!atendList.includes(a.status)?1:0; const bN=!atendList.includes(b.status)?1:0; return bN-aN; }); const naoAtend=results.filter(r=>!r.status||r.status==='novo').length; const atend=results.filter(r=>['contatado','interessado','atendido','fechado','sem-interesse'].includes(r.status)).length; const fb=`<div class="filter-bar"><div style="display:flex;gap:5px;align-items:center;padding:4px 0;border-right:1px solid var(--border);margin-right:4px;padding-right:12px"><button class="fc ${filtros.naoAtendido?'on':''}" onclick="tgF('naoAtendido')" style="background:${filtros.naoAtendido?'var(--red-dim)':''}; ${filtros.naoAtendido?'color:#fb7185;border-color:#f43f5e35':''}">🔴 Não atendido (${naoAtend})</button><button class="fc ${filtros.atendido?'on':''}" onclick="tgF('atendido')" style="background:${filtros.atendido?'#10b98120':''}; ${filtros.atendido?'color:#34d399;border-color:#10b98135':''}">🟢 Atendido (${atend})</button></div><button class="fc ${filtros.aberto?'on':''}" onclick="tgF('aberto')">Aberto agora</button><button class="fc ${filtros.comTelefone?'on':''}" onclick="tgF('comTelefone')">Com telefone</button><button class="fc ${filtros.favoritos?'on':''}" onclick="tgF('favoritos')">⭐ Favoritos</button><button class="fc ${filtros.minRating>=4?'on':''}" onclick="tgF('rating4')">+4 estrelas</button><select class="sort-sel" onchange="mudaOrdem(this.value)"><option value="padrao">Ordenar por padrão</option><option value="nao-atendido">Não atendidos primeiro</option><option value="rating">Maior avaliação</option><option value="reviews">Mais avaliações</option><option value="az">A → Z</option><option value="aberto">Abertos primeiro</option></select><span style="margin-left:auto;font-size:12px;color:var(--text3)">${arr.length} de ${results.length}</span></div>`; area.innerHTML=fb+'<div class="cards-grid">'+arr.map((r,i)=>renderCard(r,i)).join('')+'</div>'; document.getElementById('topActions').innerHTML=`<button class="btn btn-primary btn-sm" onclick="exportarCSV(resultadosAtivos)">📥 Exportar</button>`; }
+function tgF(f){ if(f==='rating4') filtros.minRating=filtros.minRating>=4?0:4; else if(f==='naoAtendido'){ filtros.naoAtendido=!filtros.naoAtendido; if(filtros.naoAtendido) filtros.atendido=false; } else if(f==='atendido'){ filtros.atendido=!filtros.atendido; if(filtros.atendido) filtros.naoAtendido=false; } else filtros[f]=!filtros[f]; renderResultados(resultadosAtivos,'resultsArea',true); }
+function mudaOrdem(v){ ordenacao=v; renderResultados(resultadosAtivos,'resultsArea',true); }
+function renderStats(r){ const t=r.length,ct=r.filter(x=>x.phone).length,ab=r.filter(x=>x.open===true).length; const cr=r.filter(x=>x.rating); const avg=cr.length?(cr.reduce((s,x)=>s+(x.rating||0),0)/cr.length).toFixed(1):'—'; const atds=['contatado','interessado','atendido','fechado']; const atend=r.filter(x=>atds.includes(x.status)).length; const naotend=r.filter(x=>!x.status||x.status==='novo').length; document.getElementById('statsGrid').innerHTML=`<div class="stat-card"><div class="stat-label">Total encontrado</div><div class="stat-value sv-purple">${t}</div></div><div class="stat-card" style="cursor:pointer" onclick="tgF('naoAtendido')" title="Filtrar não atendidos"><div class="stat-label">🔴 Não atendidos</div><div class="stat-value" style="color:#fb7185">${naotend}</div><div class="stat-sub">${Math.round(naotend/t*100)}% do total</div></div><div class="stat-card" style="cursor:pointer" onclick="tgF('atendido')" title="Filtrar atendidos"><div class="stat-label">🟢 Atendidos</div><div class="stat-value sv-green">${atend}</div><div class="stat-sub">${Math.round(atend/t*100)}% do total</div></div><div class="stat-card"><div class="stat-label">Com telefone</div><div class="stat-value sv-pink">${ct}</div><div class="stat-sub">${Math.round(ct/t*100)}%</div></div>`; document.getElementById('statsArea').style.display='block'; }
+function renderCard(r,i){ const av=AV[i%AV.length],in2=ini(r.name),mu=r.maps_url||`https://maps.google.com/?q=${encodeURIComponent(r.name+' '+r.address)}`,status=r.status||'novo'; const slbl={novo:'Novo',contatado:'Contatado',interessado:'Interessado',atendido:'Atendido ✅',fechado:'Fechado 💰','sem-interesse':'Sem interesse'}[status]||status; const rh=r.rating?`<div class="cc-stars">${stars(r.rating)}</div><div class="cc-rnum">${r.rating.toFixed(1)}</div><div class="cc-rcnt">(${(r.reviews||0).toLocaleString('pt-BR')})</div>`:`<div class="cc-rcnt" style="margin-top:6px">Sem avaliação</div>`; const oh=r.open===true?'<span class="open-y">Aberto</span>':r.open===false?'<span class="open-n">Fechado</span>':''; const ph=r.phone?`<div class="ir"><span class="ii">📞</span><span class="iv">${r.phone}</span></div>`:''; const hh=r.hours?`<div class="ir"><span class="ii">🕐</span><span class="iv">${r.hours}${oh}</span></div>`:''; const wh=r.website&&r.website!=='null'?`<div class="ir"><span class="ii">🌐</span><a class="il" href="${r.website.startsWith('http')?r.website:'https://'+r.website}" target="_blank">${r.website.replace(/^https?:\/\//,'').split('/')[0]}</a></div>`:''; const bh=r._busca?`<div class="ir"><span class="ii">🔍</span><span class="iv" style="font-size:11px;color:var(--text3)">${r._busca}</span></div>`:''; const nh=r.nota?`<div class="cc-nota" onclick="abrirNota('${r.place_id}','${r.name.replace(/'/g,"\\'")}')">💬 ${r.nota.substring(0,70)}${r.nota.length>70?'...':''}</div>`:'';
+  const atendidosList=['contatado','interessado','atendido','fechado','sem-interesse'];
+  const jaAtendido=atendidosList.includes(status);
+  const stripHtml=`<div class="atend-strip">
+    <button class="status-btn ${!jaAtendido?'sb-nao-atendido sb-ativo':''}" onclick="setStatus('${r.place_id}','novo',event)" title="Marcar como não atendido">🔴 Não atendido</button>
+    <button class="status-btn ${status==='contatado'?'sb-atendido sb-ativo':''}" onclick="setStatus('${r.place_id}','contatado',event)" title="Marcar como contatado">📞 Contatado</button>
+    <button class="status-btn ${status==='interessado'?'sb-atendido sb-ativo':''}" onclick="setStatus('${r.place_id}','interessado',event)" title="Marcar como interessado">🔥 Interessado</button>
+    <button class="status-btn ${status==='atendido'?'sb-atendido sb-ativo':''}" onclick="setStatus('${r.place_id}','atendido',event)" title="Marcar como atendido">✅ Atendido</button>
+    <button class="status-btn ${status==='fechado'?'sb-atendido sb-ativo':''}" onclick="setStatus('${r.place_id}','fechado',event)" title="Fechou negócio">💰 Fechado</button>
+  </div>`;
+  return `<div class="cc s-${status} ${r.favorito?'fav':''}" id="card-${r.place_id}"><div class="cc-bar"></div><div class="cc-head"><div class="av ${av}">${in2}</div><div class="cc-info"><div class="cc-name">${r.name}</div><div class="cc-type">${r.type||''}</div><div class="cc-tags"><span class="tag t-${status}">${slbl}</span>${r.favorito?'<span class="tag t-fav">⭐ Fav</span>':''}</div></div><div class="cc-rating">${rh}</div></div><div class="cc-body"><div class="ir"><span class="ii">📍</span><span class="iv">${r.address}</span></div>${ph}${hh}${wh}${bh}</div>${nh}${stripHtml}<div class="cc-foot"><button class="bc" onclick="window.open('${mu}','_blank')">🗺️ Maps</button><button class="bc" onclick="abrirWA('${r.phone||''}')">💬 WhatsApp</button><button class="bc" onclick="copTel('${r.phone||''}')">📋 Copiar</button><button class="bc ${r.favorito?'on':''}" onclick="togFav('${r.place_id}')">⭐</button><button class="bc" onclick="abrirNota('${r.place_id}','${r.name.replace(/'/g,"\\'")}')">✏️ Nota</button></div></div>`; }
+
+// AÇÕES
+function abrirWA(tel){ if(!tel){ mostrarToast('Telefone não disponível'); return; } const n=tel.replace(/\D/g,''); window.open('https://wa.me/'+(n.startsWith('55')?n:'55'+n),'_blank'); }
+function copTel(tel){ if(!tel){ mostrarToast('Sem telefone disponível'); return; } navigator.clipboard.writeText(tel).then(()=>mostrarToast('📋 Copiado: '+tel)); }
+function setStatus(pid, novoStatus, e){
+  if(e) e.stopPropagation();
+  const r=resultadosAtivos.find(x=>x.place_id===pid);
+  if(!r) return;
+  r.status=novoStatus;
+  salvarCache(pid,{status:novoStatus,nota:r.nota,favorito:r.favorito});
+  api('/api/cliente/salvar',{method:'POST',body:JSON.stringify({place_id:pid,status:novoStatus,nota:r.nota,favorito:r.favorito})});
+  renderResultados(resultadosAtivos,'resultsArea',true);
+  const labels={novo:'🔴 Não atendido',contatado:'📞 Contatado',interessado:'🔥 Interessado',atendido:'✅ Atendido',fechado:'💰 Fechado'};
+  mostrarToast((labels[novoStatus]||novoStatus)+' — '+r.name.split(' ').slice(0,2).join(' '));
+}
+function togFav(pid){ const r=resultadosAtivos.find(x=>x.place_id===pid); if(!r) return; r.favorito=!r.favorito; salvarCache(pid,{favorito:r.favorito,status:r.status,nota:r.nota}); api('/api/cliente/salvar',{method:'POST',body:JSON.stringify({place_id:pid,status:r.status,nota:r.nota,favorito:r.favorito})}); renderResultados(resultadosAtivos,'resultsArea',true); mostrarToast(r.favorito?'⭐ Adicionado aos favoritos':'Removido dos favoritos'); }
+function abrirNota(pid,nome){ modalPlaceId=pid; const r=resultadosAtivos.find(x=>x.place_id===pid); document.getElementById('mNotaTit').textContent=nome; document.getElementById('mNotaTxt').value=r?.nota||''; document.getElementById('mStatus').value=r?.status||'novo'; document.getElementById('modalNota').style.display='flex'; }
+function fecharNota(){ document.getElementById('modalNota').style.display='none'; }
+function salvarNota(){ const nota=document.getElementById('mNotaTxt').value.trim(),status=document.getElementById('mStatus').value; const r=resultadosAtivos.find(x=>x.place_id===modalPlaceId); if(r){ r.nota=nota; r.status=status; } salvarCache(modalPlaceId,{nota,status,favorito:r?.favorito||false}); api('/api/cliente/salvar',{method:'POST',body:JSON.stringify({place_id:modalPlaceId,status,nota,favorito:r?.favorito||false})}); fecharNota(); renderResultados(resultadosAtivos,'resultsArea',true); mostrarToast('✅ Nota salva!'); }
+async function exportarCSV(results){ try{ const r=await api('/api/exportar',{method:'POST',body:JSON.stringify({results})}); const b=await r.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`clientes_${Date.now()}.csv`; a.click(); mostrarToast('📥 Arquivo exportado!'); }catch(_){ mostrarToast('Erro ao exportar'); } }
+
+// HISTÓRICO
+function salvarHist(e){ e.id=Date.now(); e.data=new Date().toLocaleDateString('pt-BR'); e.hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); historico.unshift(e); if(historico.length>30) historico=historico.slice(0,30); localStorage.setItem('bk_hist',JSON.stringify(historico)); renderHist(); }
+function renderHist(){ const el=document.getElementById('histList'); if(!el) return; if(!historico.length){ el.innerHTML=`<div class="empty"><div class="empty-icon">🕐</div><div class="empty-title">Sem histórico</div><div class="empty-desc">Suas buscas aparecerão aqui</div></div>`; return; } el.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-danger btn-sm" onclick="historico=[];localStorage.removeItem('bk_hist');renderHist()">Limpar histórico</button></div>`+historico.map((h,i)=>`<div class="hist-item" onclick="recarregar(${i})"><div><div style="font-size:14px;font-weight:700;font-family:'Syne',sans-serif">${h.prof} em ${h.cidade}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${h.data} às ${h.hora}</div></div><div style="font-size:14px;color:var(--purple2);font-weight:800;font-family:'Syne',sans-serif">${h.count}</div></div>`).join(''); }
+function recarregar(i){ const h=historico[i]; document.getElementById('prof').value=h.prof.split(',')[0].trim(); document.getElementById('cidade').value=h.cidade.split(',')[0].trim(); document.getElementById('bairro').value=h.bairro||''; resultadosAtivos=aplicarCache(h.results||[]); filtros={aberto:false,comTelefone:false,favoritos:false,minRating:0,naoAtendido:false,atendido:false}; ordenacao='padrao'; showPage('busca'); renderResultados(resultadosAtivos,'resultsArea',true); }
+
+// PERFIL
+function renderPerfil(){ if(!ME) return; document.getElementById('perfilInfo').innerHTML=`<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px"><div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--purple3),var(--pink));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;font-family:'Syne',sans-serif">${ME.nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div><div><div style="font-size:16px;font-weight:800;font-family:'Syne',sans-serif">${ME.nome}</div><div style="font-size:13px;color:var(--text3)">${ME.email}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Plano</div><div style="font-size:15px;font-weight:800;font-family:'Syne',sans-serif;color:var(--purple2)">${ME.planoNome}</div></div><div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Buscas</div><div style="font-size:15px;font-weight:800;font-family:'Syne',sans-serif">${ME.buscasUsadas} / ${ME.buscasLimit>=9999?'∞':ME.buscasLimit}</div></div>${ME.expiraEm&&ME.plano!=='admin'?`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;grid-column:1/-1"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Válido até</div><div style="font-size:15px;font-weight:800;font-family:'Syne',sans-serif">${new Date(ME.expiraEm).toLocaleDateString('pt-BR')}</div></div>`:''}</div>`; }
+async function trocarSenha(){ const sa=document.getElementById('pSenhaAt').value,ns=document.getElementById('pNovaSenha').value; if(!sa||!ns){ document.getElementById('perfilErr').textContent='Preencha os campos.'; document.getElementById('perfilErr').style.display='flex'; return; } document.getElementById('perfilErr').style.display='none'; document.getElementById('perfilOk').style.display='none'; try{ const r=await api('/api/auth/trocar-senha',{method:'POST',body:JSON.stringify({senhaAtual:sa,novaSenha:ns})}); const d=await r.json(); if(!r.ok){ document.getElementById('perfilErr').textContent=d.error; document.getElementById('perfilErr').style.display='flex'; } else { document.getElementById('perfilOk').textContent='✅ Senha alterada com sucesso!'; document.getElementById('perfilOk').style.display='flex'; document.getElementById('pSenhaAt').value=''; document.getElementById('pNovaSenha').value=''; } }catch(_){} }
+
+// ADMIN
+async function carregarAdmin(){ try{ const [ru,rs]=await Promise.all([api('/api/admin/usuarios'),api('/api/admin/stats')]); const {usuarios}=await ru.json(); const s=await rs.json(); document.getElementById('sTot').textContent=s.total||0; document.getElementById('sAt').textContent=s.ativos||0; document.getElementById('sPro').textContent=s.porPlano?.pro||0; document.getElementById('sIlim').textContent=s.porPlano?.ilimitado||0; document.getElementById('totalUsers').textContent=s.total||0; document.getElementById('adminTbody').innerHTML=usuarios.map(u=>`<tr><td style="font-weight:600;font-family:'Syne',sans-serif">${u.nome}</td><td style="color:var(--text3);font-size:12px">${u.email}</td><td><span class="pt pt-${u.plano}">${u.planoNome}</span></td><td style="font-size:12px">${u.buscasUsadas}/${u.buscasLimit>=9999?'∞':u.buscasLimit}</td><td style="font-size:12px;color:var(--text3)">${u.expiraEm?new Date(u.expiraEm).toLocaleDateString('pt-BR'):'-'}</td><td><span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;${u.ativo?'background:var(--green-dim);color:#34d399':'background:var(--red-dim);color:#fb7185'}">${u.ativo?'Ativo':'Inativo'}</span></td><td><div style="display:flex;gap:4px"><button class="btn btn-sm" onclick="togUser('${u.id}',${!u.ativo})">${u.ativo?'Suspender':'Ativar'}</button><button class="btn btn-sm" onclick="resetU('${u.id}')">Reset</button><button class="btn btn-sm" onclick="extU('${u.id}')">+30d</button><button class="btn btn-danger btn-sm" onclick="delU('${u.id}','${u.nome}')">✕</button></div></td></tr>`).join(''); }catch(_){} }
+function abrirNovoUser(){ ['uNome','uEmail','uSenha'].forEach(id=>document.getElementById(id).value=''); document.getElementById('uPlano').value='basico'; document.getElementById('uErr').style.display='none'; document.getElementById('modalUser').style.display='flex'; }
+function fecharUser(){ document.getElementById('modalUser').style.display='none'; }
+async function salvarUser(){ const nome=document.getElementById('uNome').value.trim(),email=document.getElementById('uEmail').value.trim(),senha=document.getElementById('uSenha').value,plano=document.getElementById('uPlano').value; if(!nome||!email||!senha){ document.getElementById('uErr').textContent='Preencha tudo.'; document.getElementById('uErr').style.display='flex'; return; } try{ const r=await api('/api/admin/usuario',{method:'POST',body:JSON.stringify({nome,email,senha,plano})}); const d=await r.json(); if(!r.ok){ document.getElementById('uErr').textContent=d.error; document.getElementById('uErr').style.display='flex'; return; } fecharUser(); carregarAdmin(); mostrarToast('✅ Usuário criado!'); }catch(_){} }
+async function togUser(id,at){ await api('/api/admin/usuario/'+id,{method:'PUT',body:JSON.stringify({ativo:at})}); carregarAdmin(); mostrarToast(at?'✅ Usuário ativado':'Usuário suspenso'); }
+async function resetU(id){ await api('/api/admin/usuario/'+id,{method:'PUT',body:JSON.stringify({resetBuscas:true})}); carregarAdmin(); mostrarToast('🔄 Buscas zeradas!'); }
+async function extU(id){ await api('/api/admin/usuario/'+id,{method:'PUT',body:JSON.stringify({extenderDias:30})}); carregarAdmin(); mostrarToast('✅ +30 dias adicionados!'); }
+async function delU(id,nome){ if(!confirm(`Remover "${nome}"?`)) return; await api('/api/admin/usuario/'+id,{method:'DELETE'}); carregarAdmin(); mostrarToast('Usuário removido'); }
+async function carregarFin(){ try{ const [rs,rp]=await Promise.all([api('/api/admin/stats'),api('/api/admin/pagamentos')]); const s=await rs.json(); const {pagamentos}=await rp.json(); document.getElementById('fReceita').textContent='R$'+((s.receitaTotal||0)/100).toLocaleString('pt-BR',{minimumFractionDigits:2}); document.getElementById('fPags').textContent=s.pagamentos||0; document.getElementById('finTbody').innerHTML=pagamentos.length?pagamentos.map(p=>`<tr><td>${new Date(p.data).toLocaleDateString('pt-BR')}</td><td><span class="pt pt-${p.plano}">${p.plano}</span></td><td style="font-weight:700;color:var(--green)">R$${(p.valor||0).toFixed(2)}</td><td><span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--green-dim);color:#34d399">Aprovado</span></td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:32px">Sem pagamentos ainda</td></tr>'; }catch(_){} }
+async function salvarCfg(){ const k=document.getElementById('cfgKey').value.trim(); await api('/api/config',{method:'POST',body:JSON.stringify({google_key:k})}); mostrarToast('✅ Configuração salva!'); }
+
+// HELPERS
+async function refreshMe(){ try{ const r=await api('/api/auth/me'); const d=await r.json(); if(r.ok){ ME=d; localStorage.setItem('bk_me',JSON.stringify(ME)); atualizarUI(); } }catch(_){} }
+function limpar(){ ['prof','cidade','bairro'].forEach(id=>document.getElementById(id).value=''); resultadosAtivos=[]; document.getElementById('resultsArea').innerHTML=`<div class="empty"><div class="empty-icon">🗺️</div><div class="empty-title">Nenhuma busca ainda</div><div class="empty-desc">Preencha os campos acima e clique em Buscar agora</div></div>`; document.getElementById('statsArea').style.display='none'; esconderErro(); document.getElementById('topActions').innerHTML=''; }
+function setLoad(show){ document.getElementById('loading').style.display=show?'flex':'none'; document.getElementById('btnBuscar').disabled=show; }
+function mostrarErro(msg){ document.getElementById('alertErrMsg').textContent=msg; document.getElementById('alertErr').style.display='flex'; }
+function esconderErro(){ document.getElementById('alertErr').style.display='none'; }
+function mostrarToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+</script>
+</body>
+</html>

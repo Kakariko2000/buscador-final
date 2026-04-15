@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Buscador de Clientes Pro — Google Maps + IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f4f2;--surface:#fff;--surface2:#f9f9f7;--border:#e5e5e0;--border2:#d1d1ca;--text:#1a1a18;--text2:#6b6b63;--text3:#9b9b92;--accent:#2563eb;--accent-bg:#eff6ff;--accent-border:#bfdbfe;--green-bg:#f0fdf4;--green:#166534;--green-border:#bbf7d0;--red-bg:#fef2f2;--red:#991b1b;--red-border:#fecaca;--purple:#7c3aed;--r:10px;--rs:6px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ══ LANDING ══ */
+.landing{min-height:100vh;background:#fff}
+.lnav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);background:#fff;position:sticky;top:0;z-index:50}
+.lnav-logo{display:flex;align-items:center;gap:10px}
+.lnav-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.lnav-mark svg{width:17px;height:17px;stroke:#fff}
+.lnav-title{font-size:15px;font-weight:700}
+.lnav-right{display:flex;gap:10px;align-items:center}
+.btn-outline{height:36px;padding:0 16px;border:1px solid var(--border2);background:transparent;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;color:var(--text);font-family:inherit;transition:all .12s}
+.btn-outline:hover{background:var(--bg)}
+.btn-cta{height:36px;padding:0 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .12s}
+.btn-cta:hover{background:#1d4ed8}
+
+.hero{text-align:center;padding:80px 24px 60px;max-width:760px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border);border-radius:99px;font-size:12px;font-weight:600;padding:4px 14px;margin-bottom:24px}
+.hero h1{font-size:52px;font-weight:800;line-height:1.1;color:var(--text);margin-bottom:20px}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:18px;color:var(--text2);line-height:1.6;margin-bottom:36px;max-width:580px;margin-left:auto;margin-right:auto}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-hero{height:48px;padding:0 28px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .12s;display:flex;align-items:center;gap:8px}
+.btn-hero:hover{background:#1d4ed8;transform:translateY(-1px)}
+.btn-hero-out{height:48px;padding:0 24px;background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:var(--rs);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .12s}
+.btn-hero-out:hover{background:var(--bg)}
+
+.features{padding:80px 24px;max-width:1100px;margin:0 auto}
+.sec-title{text-align:center;font-size:32px;font-weight:800;margin-bottom:8px}
+.sec-sub{text-align:center;font-size:16px;color:var(--text2);margin-bottom:48px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px}
+.feat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px}
+.feat-icon.blue{background:var(--accent-bg)}
+.feat-icon.green{background:var(--green-bg)}
+.feat-icon.purple{background:#f5f3ff}
+.feat-icon.yellow{background:#fffbeb}
+.feat-icon.red{background:var(--red-bg)}
+.feat-icon.teal{background:#f0fdfa}
+.feat-title{font-size:15px;font-weight:700;margin-bottom:6px}
+.feat-desc{font-size:13px;color:var(--text2);line-height:1.6}
+
+.stats-bar{background:var(--accent);padding:48px 24px;text-align:center}
+.stats-bar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:900px;margin:0 auto}
+.stat-item-val{font-size:36px;font-weight:800;color:#fff}
+.stat-item-lbl{font-size:13px;color:#bfdbfe;margin-top:4px}
+
+.pricing{padding:80px 24px;max-width:1000px;margin:0 auto}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px;position:relative}
+.plan-card.popular{border:2px solid var(--accent);box-shadow:0 4px 24px rgba(37,99,235,.12)}
+.popular-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:3px 14px;border-radius:99px;white-space:nowrap}
+.plan-nome{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:8px}
+.plan-preco{font-size:40px;font-weight:800;color:var(--text)}
+.plan-preco span{font-size:16px;font-weight:500;color:var(--text3)}
+.plan-desc{font-size:13px;color:var(--text3);margin:8px 0 20px}
+.plan-feats{list-style:none;margin-bottom:24px}
+.plan-feats li{font-size:13px;color:var(--text2);padding:5px 0;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.plan-feats li:last-child{border:none}
+.check{color:var(--green);font-weight:700}
+.cross{color:var(--text3)}
+.btn-plan{width:100%;height:42px;border-radius:var(--rs);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;border:none;transition:all .12s}
+.btn-plan-primary{background:var(--accent);color:#fff}
+.btn-plan-primary:hover{background:#1d4ed8}
+.btn-plan-outline{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn-plan-outline:hover{background:var(--accent-bg)}
+
+.how{padding:80px 24px;background:var(--surface2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.how-inner{max-width:860px;margin:0 auto}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px}
+.how-step{text-align:center}
+.how-num{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.how-title{font-size:14px;font-weight:700;margin-bottom:6px}
+.how-desc{font-size:13px;color:var(--text2);line-height:1.5}
+
+.faq{padding:80px 24px;max-width:680px;margin:0 auto}
+.faq-item{border-bottom:1px solid var(--border);padding:18px 0;cursor:pointer}
+.faq-q{font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.faq-a{font-size:13px;color:var(--text2);line-height:1.6;margin-top:10px;display:none}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-arrow{transform:rotate(180deg)}
+.faq-arrow{transition:transform .2s;color:var(--text3)}
+
+.lfooter{background:var(--text);padding:40px 24px;text-align:center}
+.lfooter p{font-size:13px;color:#6b7280}
+.lfooter strong{color:#fff}
+
+/* ══ AUTH ══ */
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:36px;width:400px;max-width:95vw}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-mark{width:48px;height:48px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.auth-mark svg{width:24px;height:24px;stroke:#fff}
+.auth-title{font-size:20px;font-weight:700}
+.auth-sub{font-size:13px;color:var(--text3);margin-top:4px}
+.form-field{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);display:block;margin-bottom:5px}
+.form-input{width:100%;height:38px;padding:0 12px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:inherit;background:var(--surface2);color:var(--text);outline:none;transition:border-color .12s}
+.form-input:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.form-input::placeholder{color:var(--text3)}
+.btn-full{width:100%;height:40px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .12s}
+.btn-full:hover{background:#1d4ed8}
+.btn-full:disabled{opacity:.5;cursor:not-allowed}
+.auth-switch{text-align:center;font-size:13px;color:var(--text3);margin-top:16px}
+.auth-switch a{color:var(--accent);cursor:pointer;font-weight:500}
+
+.plano-cards-sel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.pcs{border:1px solid var(--border);border-radius:var(--rs);padding:10px;cursor:pointer;transition:all .12s;text-align:center}
+.pcs:hover{border-color:var(--accent)}
+.pcs.sel{border-color:var(--accent);background:var(--accent-bg)}
+.pcs-nome{font-size:12px;font-weight:700}
+.pcs-preco{font-size:11px;color:var(--text3)}
+
+/* ══ APP ══ */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10;overflow-y:auto}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.sb-mark{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.sb-mark svg{width:18px;height:18px;stroke:#fff}
+.sb-title{font-size:14px;font-weight:700}
+.sb-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.sb-nav{padding:10px 8px;flex:1}
+.nav-sec{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);padding:10px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs);font-size:13px;color:var(--text2);cursor:pointer;transition:all .12s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+.nav-item svg{width:15px;height:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}
+.sb-user{padding:12px;border-top:1px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-radius:var(--rs)}
+.user-av{width:30px;height:30px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.user-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-plano{font-size:10px;color:var(--text3)}
+.btn-logout{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;flex-shrink:0;padding:4px}
+.btn-logout:hover{color:var(--red)}
+.usage-bar{padding:10px 12px;background:var(--bg);border-radius:var(--rs);margin:0 8px 8px}
+.usage-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px}
+.usage-track{background:var(--border);border-radius:99px;height:5px;overflow:hidden}
+.usage-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.usage-fill.warn{background:#f59e0b}
+.usage-fill.full{background:#ef4444}
+.expira-chip{margin:0 8px 8px;padding:8px 10px;border-radius:var(--rs);font-size:11px;text-align:center}
+.expira-ok{background:var(--green-bg);color:var(--green)}
+.expira-warn{background:#fffbeb;color:#92400e}
+.expira-danger{background:var(--red-bg);color:var(--red)}
+
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.tb-title{font-size:15px;font-weight:700}
+.tb-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.content{padding:20px 24px;flex:1}
+
+.btn{height:34px;padding:0 14px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;color:var(--text);display:flex;align-items:center;gap:6px;transition:all .12s;font-family:inherit}
+.btn:hover{background:var(--bg)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#1d4ed8}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.btn-sm{height:28px;padding:0 10px;font-size:11px}
+.btn-turbo{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-color:transparent;font-weight:600}
+.btn-turbo:hover{background:linear-gradient(135deg,#6d28d9,#1d4ed8)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;margin-bottom:16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3)}
+.field input,.field select{height:36px;padding:0 11px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:inherit;background:var(--surface2);color:var(--text);outline:none;transition:border-color .12s}
+.field input:focus,.field select:focus{border-color:var(--accent);background:var(--surface)}
+.field input::placeholder{color:var(--text3)}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-search{height:36px;padding:0 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .12s}
+.btn-search:hover{background:#1d4ed8}
+.btn-search:disabled{opacity:.5;cursor:not-allowed}
+
+.turbo-panel{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.bchip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1px solid var(--border);border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface);color:var(--text2);transition:all .12s;font-family:inherit}
+.bchip:hover{border-color:var(--accent);color:var(--accent)}
+.bchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.prog-bar-wrap{background:#bfdbfe;border-radius:99px;height:6px;overflow:hidden;margin:8px 0 4px}
+.prog-bar{height:100%;background:linear-gradient(90deg,#7c3aed,#2563eb);border-radius:99px;width:0%;transition:width .5s}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:500}
+.stat-value{font-size:22px;font-weight:700}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.stat-card.blue .stat-value{color:var(--accent)}
+.stat-card.green .stat-value{color:var(--green)}
+.stat-card.yellow .stat-value{color:#b45309}
+.stat-card.purple .stat-value{color:var(--purple)}
+
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border);margin-bottom:14px}
+.filter-chip{height:28px;padding:0 12px;border:1px solid var(--border);border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface);color:var(--text2);transition:all .12s;font-family:inherit}
+.filter-chip:hover{border-color:var(--border2)}
+.filter-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sort-sel{height:28px;padding:0 8px;border:1px solid var(--border);border-radius:var(--rs);font-size:12px;font-family:inherit;color:var(--text2);background:var(--surface);cursor:pointer;outline:none}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.client-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.client-card:hover{border-color:var(--border2);box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.client-card.favorito{border-color:#fbbf24}
+.card-status-bar{height:3px}
+.status-novo .card-status-bar{background:var(--border)}
+.status-contatado .card-status-bar{background:#3b82f6}
+.status-interessado .card-status-bar{background:#22c55e}
+.status-fechado .card-status-bar{background:#8b5cf6}
+.status-sem-interesse .card-status-bar{background:#ef4444}
+.card-header{padding:12px 14px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--border)}
+.avatar{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.av-blue{background:#dbeafe;color:#1d4ed8}.av-green{background:#dcfce7;color:#15803d}
+.av-amber{background:#fef3c7;color:#b45309}.av-purple{background:#ede9fe;color:#6d28d9}
+.av-rose{background:#ffe4e6;color:#be123c}.av-teal{background:#ccfbf1;color:#0f766e}
+.card-info{flex:1;min-width:0}
+.card-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-type{font-size:11px;color:var(--text3);margin-top:1px}
+.card-badges{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px}
+.badge-novo{background:var(--bg);color:var(--text3);border:1px solid var(--border)}
+.badge-contatado{background:#dbeafe;color:#1d4ed8}
+.badge-interessado{background:#dcfce7;color:#15803d}
+.badge-fechado{background:#ede9fe;color:#6d28d9}
+.badge-sem-interesse{background:#fee2e2;color:#991b1b}
+.badge-fav{background:#fef3c7;color:#b45309}
+.card-rating{text-align:right;flex-shrink:0}
+.stars{color:#f59e0b;font-size:11px;letter-spacing:1px}
+.rating-num{font-size:12px;font-weight:700}
+.rating-count{font-size:10px;color:var(--text3)}
+.card-body{padding:10px 14px}
+.info-row{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--text2);margin-bottom:5px;line-height:1.4}
+.info-row:last-child{margin-bottom:0}
+.info-icon{width:14px;flex-shrink:0;margin-top:1px;text-align:center;font-size:12px}
+.info-val{color:var(--text)}
+.info-link{color:var(--accent);cursor:pointer}
+.nota-existente{font-size:11px;color:var(--text3);padding:0 14px 8px;font-style:italic;cursor:pointer}
+.nota-existente:hover{color:var(--text2)}
+.open-yes{font-size:10px;font-weight:600;background:var(--green-bg);color:var(--green);padding:1px 5px;border-radius:99px;margin-left:4px}
+.open-no{font-size:10px;font-weight:600;background:var(--red-bg);color:var(--red);padding:1px 5px;border-radius:99px;margin-left:4px}
+.card-footer{padding:8px 14px;border-top:1px solid var(--border);display:flex;gap:5px;flex-wrap:wrap}
+.btn-card{flex:1;min-width:55px;height:28px;border:1px solid var(--border);background:transparent;color:var(--text2);border-radius:var(--rs);font-size:11px;font-weight:500;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:all .12s}
+.btn-card:hover{background:var(--bg);color:var(--text);border-color:var(--border2)}
+.btn-card.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-border)}
+
+.loading{display:none;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-bottom:14px;font-size:13px;color:var(--text2)}
+.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.alert{border-radius:var(--r);padding:10px 14px;font-size:13px;margin-bottom:14px;display:none;align-items:center;gap:8px}
+.alert-error{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+.alert-success{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+
+.empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-icon{width:52px;height:52px;background:var(--bg);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.empty-title{font-size:15px;font-weight:600;color:var(--text2);margin-bottom:5px}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.modal{background:var(--surface);border-radius:var(--r);width:480px;max-width:92vw;max-height:85vh;overflow-y:auto;border:1px solid var(--border)}
+.modal-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:14px;font-weight:700}
+.modal-close{width:26px;height:26px;border:none;background:none;cursor:pointer;color:var(--text3);border-radius:5px;font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+.modal-body{padding:18px}
+
+.admin-table{width:100%;border-collapse:collapse;font-size:13px}
+.admin-table th{text-align:left;padding:10px 12px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2)}
+.admin-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.admin-table tr:hover td{background:var(--surface2)}
+.admin-table tr:last-child td{border-bottom:none}
+
+.plano-tag{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px}
+.pt-basico{background:#e0f2fe;color:#0369a1}
+.pt-pro{background:#ede9fe;color:#6d28d9}
+.pt-ilimitado{background:#fef3c7;color:#b45309}
+.pt-admin{background:#fee2e2;color:#991b1b}
+.pt-pendente{background:#f3f4f6;color:#6b7280}
+
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color .12s}
+.hist-item:hover{border-color:var(--border2)}
+
+.toast{position:fixed;bottom:22px;right:22px;background:#1a1a18;color:#fff;border-radius:var(--rs);padding:10px 16px;font-size:13px;z-index:999;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+.wa-btn{position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4);cursor:pointer;z-index:50;text-decoration:none;transition:transform .2s}
+.wa-btn:hover{transform:scale(1.08)}
+
+@media(max-width:900px){
+  .sidebar{width:52px}.sb-logo,.nav-sec,.nav-item span,.sb-title,.sb-sub,.user-name,.user-plano,.btn-logout{display:none}
+  .nav-item{justify-content:center;padding:10px}.main{margin-left:52px}
+  .form-grid{grid-template-columns:1fr 1fr}.stats-grid{grid-template-columns:1fr 1fr}.cards-grid{grid-template-columns:1fr}
+  .feat-grid,.plan-grid,.how-grid,.stats-bar-grid{grid-template-columns:1fr}
+  .hero h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LANDING PAGE ══════════ -->
+<div id="landingPage" class="landing">
+  <nav class="lnav">
+    <div class="lnav-logo">
+      <div class="lnav-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div class="lnav-title">Buscador de Clientes Pro</div>
+    </div>
+    <div class="lnav-right">
+      <button class="btn-outline" onclick="irLogin()">Entrar</button>
+      <button class="btn-cta" onclick="irRegistro()">Começar grátis →</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-badge">🗺️ Powered by Google Maps</div>
+    <h1>Encontre <span>clientes</span> em qualquer cidade do Brasil</h1>
+    <p>Busque negócios por profissão e localização, veja telefone, avaliação e abra o WhatsApp direto. Tudo em segundos.</p>
+    <div class="hero-btns">
+      <button class="btn-hero" onclick="irRegistro()">Começar agora — é grátis <span>→</span></button>
+      <button class="btn-hero-out" onclick="irLogin()">Já tenho conta</button>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="sec-title">Tudo que você precisa para prospectar</div>
+    <div class="sec-sub">Uma ferramenta completa para encontrar e organizar seus clientes</div>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon blue">🗺️</div><div class="feat-title">Dados reais do Google Maps</div><div class="feat-desc">Telefone, endereço, avaliação, horário de funcionamento e site de cada estabelecimento.</div></div>
+      <div class="feat-card"><div class="feat-icon purple">⚡</div><div class="feat-title">Modo Turbo por bairros</div><div class="feat-desc">Busca em todos os bairros da cidade automaticamente. Encontre 5x mais resultados que a busca normal.</div></div>
+      <div class="feat-card"><div class="feat-icon green">💬</div><div class="feat-title">WhatsApp direto</div><div class="feat-desc">Abra conversa no WhatsApp com um clique. Copie o telefone em segundos.</div></div>
+      <div class="feat-card"><div class="feat-icon yellow">📊</div><div class="feat-title">Gerencie seus clientes</div><div class="feat-desc">Marque como Novo, Contatado, Interessado ou Fechado. Adicione notas e favoritos.</div></div>
+      <div class="feat-card"><div class="feat-icon teal">📥</div><div class="feat-title">Exportar para Excel</div><div class="feat-desc">Exporte todos os resultados com status e notas para uma planilha CSV.</div></div>
+      <div class="feat-card"><div class="feat-icon red">🔍</div><div class="feat-title">Busca múltipla</div><div class="feat-desc">Busque várias profissões em várias cidades de uma vez só. Economize horas de trabalho.</div></div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stats-bar-grid">
+      <div><div class="stat-item-val">60+</div><div class="stat-item-lbl">Resultados por busca</div></div>
+      <div><div class="stat-item-val">20+</div><div class="stat-item-lbl">Cidades com bairros mapeados</div></div>
+      <div><div class="stat-item-val">100%</div><div class="stat-item-lbl">Dados reais do Google</div></div>
+      <div><div class="stat-item-val">5x</div><div class="stat-item-lbl">Mais resultados com Turbo</div></div>
+    </div>
+  </div>
+
+  <div class="how">
+    <div class="how-inner">
+      <div class="sec-title" style="text-align:center">Como funciona</div>
+      <div class="how-grid">
+        <div class="how-step"><div class="how-num">1</div><div class="how-title">Digite a profissão</div><div class="how-desc">Dentista, padaria, advogado, academia... qualquer segmento.</div></div>
+        <div class="how-step"><div class="how-num">2</div><div class="how-title">Escolha a cidade</div><div class="how-desc">Qualquer cidade do Brasil. Com bairro é ainda mais preciso.</div></div>
+        <div class="how-step"><div class="how-num">3</div><div class="how-title">Veja os resultados</div><div class="how-desc">Telefone, endereço, avaliação e horário de todos os estabelecimentos.</div></div>
+        <div class="how-step"><div class="how-num">4</div><div class="how-title">Entre em contato</div><div class="how-desc">Abra o WhatsApp direto ou exporte para Excel e comece a vender.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pricing">
+    <div class="sec-title">Planos simples e transparentes</div>
+    <div class="sec-sub">Sem contrato. Cancele quando quiser.</div>
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div class="plan-nome">Básico</div>
+        <div class="plan-preco">R$49<span>/mês</span></div>
+        <div class="plan-desc">Para começar a prospectar</div>
+        <ul class="plan-feats">
+          <li><span class="check">✓</span>50 buscas por mês</li>
+          <li><span class="check">✓</span>Dados completos do Maps</li>
+          <li><span class="check">✓</span>Exportar CSV</li>
+          <li><span class="check">✓</span>Notas e status</li>
+          <li><span class="cross">✗</span><span style="color:var(--text3)">Modo Turbo</span></li>
+          <li><span class="cross">✗</span><span style="color:var(--text3)">Busca múltipla</span></li>
+        </ul>
+        <button class="btn-plan btn-plan-outline" onclick="irRegistroPlano('basico')">Começar no Básico</button>
+      </div>
+      <div class="plan-card popular">
+        <div class="popular-badge">⭐ Mais popular</div>
+        <div class="plan-nome">Pro</div>
+        <div class="plan-preco">R$97<span>/mês</span></div>
+        <div class="plan-desc">Para prospecção séria</div>
+        <ul class="plan-feats">
+          <li><span class="check">✓</span>200 buscas por mês</li>
+          <li><span class="check">✓</span>Dados completos do Maps</li>
+          <li><span class="check">✓</span>Exportar CSV</li>
+          <li><span class="check">✓</span>Notas e status</li>
+          <li><span class="check">✓</span><strong>Modo Turbo</strong></li>
+          <li><span class="check">✓</span><strong>Busca múltipla</strong></li>
+        </ul>
+        <button class="btn-plan btn-plan-primary" onclick="irRegistroPlano('pro')">Assinar Pro</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-nome">Ilimitado</div>
+        <div class="plan-preco">R$197<span>/mês</span></div>
+        <div class="plan-desc">Para equipes e agências</div>
+        <ul class="plan-feats">
+          <li><span class="check">✓</span>Buscas ilimitadas</li>
+          <li><span class="check">✓</span>Dados completos do Maps</li>
+          <li><span class="check">✓</span>Exportar CSV</li>
+          <li><span class="check">✓</span>Notas e status</li>
+          <li><span class="check">✓</span><strong>Modo Turbo</strong></li>
+          <li><span class="check">✓</span><strong>Busca múltipla</strong></li>
+        </ul>
+        <button class="btn-plan btn-plan-outline" onclick="irRegistroPlano('ilimitado')">Assinar Ilimitado</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="faq">
+    <div class="sec-title">Perguntas frequentes</div>
+    <div style="height:32px"></div>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Preciso de cartão de crédito para começar? <span class="faq-arrow">▾</span></div><div class="faq-a">Você cria sua conta gratuitamente e só paga quando escolher um plano. O pagamento é feito via MercadoPago (PIX, cartão ou boleto).</div></div>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Os dados do Google Maps são atualizados? <span class="faq-arrow">▾</span></div><div class="faq-a">Sim! Buscamos em tempo real no Google Places API. Os dados são sempre os mais recentes disponíveis no Google Maps.</div></div>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">O que é o Modo Turbo? <span class="faq-arrow">▾</span></div><div class="faq-a">O Modo Turbo busca em cada bairro da cidade separadamente, encontrando 5x mais resultados que a busca normal. Disponível nos planos Pro e Ilimitado.</div></div>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Posso cancelar a qualquer momento? <span class="faq-arrow">▾</span></div><div class="faq-a">Sim. Não existe contrato de fidelidade. Você cancela quando quiser e seu acesso permanece até o fim do período pago.</div></div>
+    <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Quantos resultados aparecem por busca? <span class="faq-arrow">▾</span></div><div class="faq-a">Até 60 resultados por busca normal (3 páginas do Google). Com o Modo Turbo, dependendo da cidade, pode passar de 300 resultados únicos.</div></div>
+  </div>
+
+  <footer class="lfooter">
+    <p><strong>Buscador de Clientes Pro</strong> — Encontre clientes no Google Maps</p>
+    <p style="margin-top:8px">Suporte via WhatsApp • Dados reais do Google Maps</p>
+  </footer>
+</div>
+
+<!-- ══════════ AUTH ══════════ -->
+<div id="authPage" class="auth-page" style="display:none">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div class="auth-title" id="authTitle">Entrar</div>
+      <div class="auth-sub" id="authSub">Acesse sua conta</div>
+    </div>
+
+    <div id="formLogin">
+      <div class="form-field"><label class="form-label">Email</label><input type="email" class="form-input" id="loginEmail" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')fazerLogin()"/></div>
+      <div class="form-field"><label class="form-label">Senha</label><input type="password" class="form-input" id="loginSenha" placeholder="••••••••" onkeydown="if(event.key==='Enter')fazerLogin()"/></div>
+      <div class="alert alert-error" id="loginErr" style="margin-bottom:12px"></div>
+      <button class="btn-full" id="btnLogin" onclick="fazerLogin()">Entrar</button>
+      <div class="auth-switch">Não tem conta? <a onclick="mostrarReg()">Criar conta</a> · <a onclick="irLanding()">Voltar</a></div>
+    </div>
+
+    <div id="formReg" style="display:none">
+      <div class="form-field"><label class="form-label">Nome</label><input type="text" class="form-input" id="regNome" placeholder="Seu nome completo"/></div>
+      <div class="form-field"><label class="form-label">Email</label><input type="email" class="form-input" id="regEmail" placeholder="seu@email.com"/></div>
+      <div class="form-field"><label class="form-label">Senha</label><input type="password" class="form-input" id="regSenha" placeholder="Mínimo 6 caracteres"/></div>
+      <div class="alert alert-error" id="regErr" style="margin-bottom:12px"></div>
+      <button class="btn-full" id="btnReg" onclick="fazerReg()">Criar conta e escolher plano</button>
+      <div class="auth-switch">Já tem conta? <a onclick="mostrarLogin()">Entrar</a> · <a onclick="irLanding()">Voltar</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ESCOLHER PLANO ══════════ -->
+<div id="planoPage" class="auth-page" style="display:none">
+  <div class="auth-box" style="width:480px">
+    <div class="auth-logo">
+      <div class="auth-title">Escolha seu plano</div>
+      <div class="auth-sub">Acesso imediato após o pagamento</div>
+    </div>
+    <div class="plano-cards-sel">
+      <div class="pcs sel" onclick="selP('basico',this)"><div class="pcs-nome">Básico</div><div class="pcs-preco">R$49/mês</div><div style="font-size:10px;color:var(--text3);margin-top:3px">50 buscas</div></div>
+      <div class="pcs" onclick="selP('pro',this)"><div class="pcs-nome">Pro ⭐</div><div class="pcs-preco">R$97/mês</div><div style="font-size:10px;color:var(--text3);margin-top:3px">200 + Turbo</div></div>
+      <div class="pcs" onclick="selP('ilimitado',this)"><div class="pcs-nome">Ilimitado</div><div class="pcs-preco">R$197/mês</div><div style="font-size:10px;color:var(--text3);margin-top:3px">∞ + Turbo</div></div>
+    </div>
+    <input type="hidden" id="planoSel" value="basico"/>
+    <div class="alert alert-error" id="planoErr" style="margin-bottom:12px"></div>
+    <button class="btn-full" id="btnPagar" onclick="iniciarPagamento()">Ir para pagamento →</button>
+    <div style="text-align:center;font-size:12px;color:var(--text3);margin-top:10px">PIX, cartão ou boleto via MercadoPago</div>
+    <div style="text-align:center;margin-top:12px"><a style="font-size:13px;color:var(--accent);cursor:pointer" onclick="logout()">Sair</a></div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="appPage" class="layout" style="display:none">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div class="sb-title">Buscador Pro</div><div class="sb-sub">Google Maps</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">Busca</div>
+      <button class="nav-item active" onclick="showPage('busca')" id="nav-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Buscar Clientes</span></button>
+      <button class="nav-item" onclick="showPage('multipla')" id="nav-multipla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Busca Múltipla</span></button>
+      <div class="nav-sec">Conta</div>
+      <button class="nav-item" onclick="showPage('historico')" id="nav-historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 0 .5-4.5"/><polyline points="3 3 3.05 11 11 11"/></svg><span>Histórico</span></button>
+      <button class="nav-item" onclick="showPage('perfil')" id="nav-perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Meu Perfil</span></button>
+      <div id="adminNav" style="display:none">
+        <div class="nav-sec">Admin</div>
+        <button class="nav-item" onclick="showPage('admin')" id="nav-admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Usuários</span><span class="nav-badge" id="totalUsers">0</span></button>
+        <button class="nav-item" onclick="showPage('financeiro')" id="nav-financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Financeiro</span></button>
+        <button class="nav-item" onclick="showPage('config')" id="nav-config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg><span>Configurações</span></button>
+      </div>
+    </nav>
+    <div id="expiraChip" class="expira-chip expira-ok" style="display:none"></div>
+    <div class="usage-bar"><div class="usage-label"><span>Buscas</span><span id="usageText">0/50</span></div><div class="usage-track"><div class="usage-fill" id="usageFill" style="width:0%"></div></div></div>
+    <div class="sb-user"><div class="user-chip"><div class="user-av" id="userAv">?</div><div style="min-width:0;flex:1"><div class="user-name" id="userName">...</div><div class="user-plano" id="userPlanoEl">...</div></div><button class="btn-logout" onclick="logout()" title="Sair">⏻</button></div></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar"><div><div class="tb-title" id="pageTitle">Buscar Clientes</div><div class="tb-sub" id="pageSub">Encontre negócios no Google Maps</div></div><div id="topActions"></div></div>
+    <div class="content">
+
+      <!-- BUSCA -->
+      <div id="page-busca">
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label>Profissão *</label><input type="text" id="prof" placeholder="ex: dentista, padaria..."/></div>
+            <div class="field"><label>Cidade *</label><input type="text" id="cidade" placeholder="ex: Duque de Caxias..."/></div>
+            <div class="field"><label>Bairro</label><input type="text" id="bairro" placeholder="ex: Centro..."/></div>
+          </div>
+          <div class="search-row">
+            <button class="btn-search" id="btnBuscar" onclick="buscar()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Buscar agora</button>
+            <button class="btn btn-turbo" id="btnTurbo" onclick="abrirTurbo()">⚡ Modo Turbo</button>
+            <button class="btn" onclick="limpar()">Limpar</button>
+          </div>
+          <div class="turbo-panel" id="turboPanel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div><strong style="font-size:13px">⚡ Modo Turbo</strong><div style="font-size:12px;color:var(--text3);margin-top:2px">Busca em cada bairro para mais resultados</div></div><button class="btn btn-sm" onclick="fecharTurbo()">✕</button></div>
+            <div id="turboLoadMsg" style="font-size:12px;color:var(--text3);display:none">Carregando bairros...</div>
+            <div id="turboBairros" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:30px"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button onclick="buscarTurbo()" style="height:34px;padding:0 16px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">⚡ Iniciar</button>
+              <button class="btn btn-sm" onclick="selTodos(true)">Todos</button>
+              <button class="btn btn-sm" onclick="selTodos(false)">Nenhum</button>
+            </div>
+            <div id="turboProgEl" style="display:none;margin-top:12px;padding:14px 16px;background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:var(--r)">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#1e40af"><span id="turboMsg2">Buscando...</span><span id="turboCtd">0</span></div>
+              <div class="prog-bar-wrap"><div class="prog-bar" id="progBar"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#3b82f6"><span id="progBairro">-</span><span id="progPct">0%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="alert alert-error" id="alertErr"><span id="alertErrMsg"></span></div>
+        <div class="loading" id="loading"><div class="spinner"></div><span id="loadMsg">Buscando...</span></div>
+        <div id="statsArea" style="display:none"><div class="stats-grid" id="statsGrid"></div></div>
+        <div id="resultsArea"><div class="empty"><div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9b9b92" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="empty-title">Nenhuma busca</div><div style="font-size:13px">Preencha os campos e clique em Buscar</div></div></div>
+      </div>
+
+      <!-- MÚLTIPLA -->
+      <div id="page-multipla" style="display:none">
+        <div class="card">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">Busca Múltipla</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Busque várias profissões e cidades de uma vez</div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr">
+            <div class="field"><label>Profissão (Enter)</label><input type="text" id="mProf" placeholder="ex: dentista" onkeydown="addTag(event,'p')"/></div>
+            <div class="field"><label>Cidade (Enter)</label><input type="text" id="mCidade" placeholder="ex: Duque de Caxias" onkeydown="addTag(event,'c')"/></div>
+          </div>
+          <div style="margin-bottom:10px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em">Profissões</div><div id="tagsP" style="display:flex;flex-wrap:wrap;gap:5px;min-height:28px"></div></div>
+          <div style="margin-bottom:14px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em">Cidades</div><div id="tagsC" style="display:flex;flex-wrap:wrap;gap:5px;min-height:28px"></div></div>
+          <div class="search-row"><button class="btn-search" id="btnMulti" onclick="buscarMulti()">⚡ Buscar tudo</button><button class="btn" onclick="limparMulti()">Limpar</button></div>
+        </div>
+        <div class="alert alert-error" id="alertMultiErr"><span id="alertMultiErrMsg"></span></div>
+        <div class="loading" id="loadingMulti"><div class="spinner"></div><span id="loadMultiMsg">Buscando...</span></div>
+        <div id="resultsMulti"><div class="empty"><div class="empty-title">Adicione profissões e cidades</div></div></div>
+      </div>
+
+      <!-- HISTÓRICO -->
+      <div id="page-historico" style="display:none"><div id="histList"></div></div>
+
+      <!-- PERFIL -->
+      <div id="page-perfil" style="display:none">
+        <div class="card" style="max-width:480px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:16px">Meu Perfil</div>
+          <div id="perfilInfo" style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)"></div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:12px">Trocar senha</div>
+          <div class="form-field"><label class="form-label">Senha atual</label><input type="password" class="form-input" id="pSenhaAt" placeholder="••••••••"/></div>
+          <div class="form-field"><label class="form-label">Nova senha</label><input type="password" class="form-input" id="pNovaSenha" placeholder="••••••••"/></div>
+          <div class="alert alert-error" id="perfilErr" style="margin-bottom:10px"></div>
+          <div class="alert alert-success" id="perfilOk" style="margin-bottom:10px"></div>
+          <button class="btn btn-primary" style="height:36px" onclick="trocarSenha()">Salvar</button>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="page-admin" style="display:none">
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+          <div class="stat-card blue" style="flex:1;min-width:100px"><div class="stat-label">Usuários</div><div class="stat-value" id="sTot">0</div></div>
+          <div class="stat-card green" style="flex:1;min-width:100px"><div class="stat-label">Ativos</div><div class="stat-value" id="sAt">0</div></div>
+          <div class="stat-card purple" style="flex:1;min-width:100px"><div class="stat-label">Pro</div><div class="stat-value" id="sPro">0</div></div>
+          <div class="stat-card yellow" style="flex:1;min-width:100px"><div class="stat-label">Ilimitado</div><div class="stat-value" id="sIlim">0</div></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between"><div style="font-size:14px;font-weight:700">Usuários cadastrados</div><button class="btn btn-primary btn-sm" onclick="abrirNovoUser()">+ Novo</button></div>
+          <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Nome</th><th>Email</th><th>Plano</th><th>Buscas</th><th>Expira</th><th>Status</th><th>Ações</th></tr></thead><tbody id="adminTbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- FINANCEIRO -->
+      <div id="page-financeiro" style="display:none">
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+          <div class="stat-card green" style="flex:1;min-width:120px"><div class="stat-label">Receita total</div><div class="stat-value" id="fReceita">R$0</div></div>
+          <div class="stat-card blue" style="flex:1;min-width:120px"><div class="stat-label">Pagamentos</div><div class="stat-value" id="fPags">0</div></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700">Histórico de pagamentos</div>
+          <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Data</th><th>Usuário ID</th><th>Plano</th><th>Valor</th><th>Status</th></tr></thead><tbody id="finTbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <div id="page-config" style="display:none">
+        <div class="card" style="max-width:520px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">Google Places API Key</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:16px">Usada por todos os usuários da plataforma</div>
+          <div class="form-field"><label class="form-label">API Key</label><input type="password" class="form-input" id="cfgKey" placeholder="AIzaSy..."/></div>
+          <button class="btn btn-primary" style="height:36px" onclick="salvarCfg()">Salvar</button>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+            <div style="font-size:13px;font-weight:600;margin-bottom:8px">Variáveis de ambiente (.env)</div>
+            <pre style="background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:12px;font-size:11px;line-height:1.8;overflow-x:auto;color:var(--text2)">MP_TOKEN=seu_token_mercadopago
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=seu@gmail.com
+SMTP_PASS=senha_de_app_gmail
+BASE_URL=https://seudominio.com.br
+JWT_SECRET=uma_senha_secreta_forte</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODAL NOTA -->
+<div class="modal-overlay" id="modalNota" onclick="if(event.target.id==='modalNota')fecharNota()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="mNotaTitulo">Nota</div><button class="modal-close" onclick="fecharNota()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-field" style="margin-bottom:12px"><label class="form-label">Status</label>
+        <select id="mStatus" style="width:100%;height:36px;padding:0 11px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:inherit;background:var(--surface2);color:var(--text);outline:none">
+          <option value="novo">Novo</option><option value="contatado">Contatado</option><option value="interessado">Interessado</option><option value="fechado">Fechado ✅</option><option value="sem-interesse">Sem interesse</option>
+        </select>
+      </div>
+      <div class="form-field" style="margin-bottom:14px"><label class="form-label">Observações</label>
+        <textarea id="mNotaTxt" style="width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:inherit;resize:none;color:var(--text);background:var(--surface2);outline:none" rows="4" placeholder="Anotações sobre o cliente..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px"><button class="btn btn-primary" style="height:36px" onclick="salvarNota()">Salvar</button><button class="btn" style="height:36px" onclick="fecharNota()">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVO USER -->
+<div class="modal-overlay" id="modalUser" onclick="if(event.target.id==='modalUser')fecharUser()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Novo usuário</div><button class="modal-close" onclick="fecharUser()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-field"><label class="form-label">Nome</label><input type="text" class="form-input" id="uNome" placeholder="Nome completo"/></div>
+      <div class="form-field"><label class="form-label">Email</label><input type="email" class="form-input" id="uEmail" placeholder="email@exemplo.com"/></div>
+      <div class="form-field"><label class="form-label">Senha</label><input type="password" class="form-input" id="uSenha" placeholder="••••••••"/></div>
+      <div class="form-field"><label class="form-label">Plano</label>
+        <select id="uPlano" style="width:100%;height:36px;padding:0 11px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:inherit;background:var(--surface2);color:var(--text);outline:none">
+          <option value="basico">Básico — 50 buscas</option><option value="pro">Pro — 200 + Turbo</option><option value="ilimitado">Ilimitado + Turbo</option><option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="alert alert-error" id="uErr" style="margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-primary" style="height:36px" onclick="salvarUser()">Criar</button><button class="btn" style="height:36px" onclick="fecharUser()">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let TOKEN=localStorage.getItem('bk_token')||'';
+let ME=JSON.parse(localStorage.getItem('bk_me')||'null');
+let resultadosAtivos=[],historico=JSON.parse(localStorage.getItem('bk_hist')||'[]');
+let filtros={aberto:false,comTelefone:false,favoritos:false,minRating:0},ordenacao='padrao';
+let modalPlaceId=null,bairrosSel=[],turboRes=[],tagsP=[],tagsC=[],planoRegSel='basico';
+
+// ══ BOOT ══
+window.addEventListener('DOMContentLoaded',()=>{
+  ['prof','cidade','bairro'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('keydown',e=>{ if(e.key==='Enter') buscar(); }); });
+  if(TOKEN&&ME){ rotear(); } else { irLanding(); }
+});
+
+function api(path,opts={}){ return fetch(path,{...opts,headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN,...(opts.headers||{})}}); }
+
+function rotear(){
+  if(!ME){ irLanding(); return; }
+  if(ME.plano==='pendente'||!ME.plano){ mostrarPlano(); return; }
+  mostrarApp();
+}
+
+// ══ PAGES ══
+function irLanding(){ hide('authPage');hide('planoPage');hide('appPage');show('landingPage'); }
+function irLogin(){ hide('landingPage');hide('formReg');show('formLogin');hide('planoPage');hide('appPage');show('authPage'); document.getElementById('authTitle').textContent='Entrar'; document.getElementById('authSub').textContent='Acesse sua conta'; }
+function irRegistro(){ irRegistroPlano('basico'); }
+function irRegistroPlano(plano){ planoRegSel=plano; hide('landingPage');hide('formLogin');show('formReg');hide('planoPage');hide('appPage');show('authPage'); document.getElementById('authTitle').textContent='Criar conta'; document.getElementById('authSub').textContent='Grátis, sem cartão'; }
+function mostrarReg(){ hide('formLogin');show('formReg'); document.getElementById('authTitle').textContent='Criar conta'; }
+function mostrarLogin(){ hide('formReg');show('formLogin'); document.getElementById('authTitle').textContent='Entrar'; }
+function mostrarPlano(){ hide('landingPage');hide('authPage');hide('appPage');show('planoPage'); }
+function mostrarApp(){ hide('landingPage');hide('authPage');hide('planoPage');show('appPage'); atualizarUI(); if(ME?.plano==='admin'){ show('adminNav'); carregarAdmin(); } renderHist(); }
+function show(id){ const el=document.getElementById(id); if(el) el.style.display=el.classList.contains('layout')||el.classList.contains('auth-page')||el.classList.contains('landing')?'flex':'block'; }
+function hide(id){ const el=document.getElementById(id); if(el) el.style.display='none'; }
+
+function atualizarUI(){
+  if(!ME) return;
+  document.getElementById('userName').textContent=ME.nome;
+  document.getElementById('userAv').textContent=ME.nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('userPlanoEl').textContent=ME.planoNome+(ME.turbo?' + Turbo':'');
+  const pct=ME.buscasLimit>=9999?3:Math.min(100,Math.round((ME.buscasUsadas/ME.buscasLimit)*100));
+  const fill=document.getElementById('usageFill');
+  fill.style.width=pct+'%'; fill.className='usage-fill'+(pct>=90?' full':pct>=70?' warn':'');
+  document.getElementById('usageText').textContent=ME.buscasLimit>=9999?ME.buscasUsadas+'/ ∞':ME.buscasUsadas+'/'+ME.buscasLimit;
+  if(!ME.turbo){ const bt=document.getElementById('btnTurbo'); bt.style.opacity='.5'; bt.title='Disponível no plano Pro e Ilimitado'; }
+  if(ME.expiraEm&&ME.plano!=='admin'){
+    const dias=Math.ceil((new Date(ME.expiraEm)-Date.now())/(86400000));
+    const chip=document.getElementById('expiraChip'); chip.style.display='block';
+    chip.textContent=dias>7?`Expira em ${dias} dias`:dias>0?`⚠️ Expira em ${dias} dias`:'❌ Expirado';
+    chip.className='expira-chip '+(dias>7?'expira-ok':dias>0?'expira-warn':'expira-danger');
+  }
+}
+
+// ══ AUTH ══
+async function fazerLogin(){
+  const email=document.getElementById('loginEmail').value.trim(),senha=document.getElementById('loginSenha').value;
+  document.getElementById('btnLogin').disabled=true; document.getElementById('loginErr').style.display='none';
+  try{ const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,senha})}); const d=await r.json();
+    if(!r.ok){ document.getElementById('loginErr').textContent=d.error; document.getElementById('loginErr').style.display='flex'; return; }
+    TOKEN=d.token; ME=d.user; localStorage.setItem('bk_token',TOKEN); localStorage.setItem('bk_me',JSON.stringify(ME)); rotear();
+  }catch(_){ document.getElementById('loginErr').textContent='Erro de conexão.'; document.getElementById('loginErr').style.display='flex'; }
+  finally{ document.getElementById('btnLogin').disabled=false; }
+}
+
+async function fazerReg(){
+  const nome=document.getElementById('regNome').value.trim(),email=document.getElementById('regEmail').value.trim(),senha=document.getElementById('regSenha').value;
+  if(!nome||!email||!senha){ document.getElementById('regErr').textContent='Preencha tudo.'; document.getElementById('regErr').style.display='flex'; return; }
+  document.getElementById('btnReg').disabled=true; document.getElementById('regErr').style.display='none';
+  try{ const r=await fetch('/api/auth/registro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,senha})}); const d=await r.json();
+    if(!r.ok){ document.getElementById('regErr').textContent=d.error; document.getElementById('regErr').style.display='flex'; return; }
+    // Salvar email/senha para login após pagamento
+    localStorage.setItem('bk_reg_email',email); localStorage.setItem('bk_reg_senha',senha);
+    // Buscar userId fazendo login temporário
+    const lr=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,senha:'PENDENTE_'+senha})}); // vai falhar mas precisamos do id
+    // Usar demo para ativar imediatamente (sem MP configurado)
+    mostrarPlano();
+  }catch(_){ document.getElementById('regErr').textContent='Erro de conexão.'; document.getElementById('regErr').style.display='flex'; }
+  finally{ document.getElementById('btnReg').disabled=false; }
+}
+
+function selP(p,el){ document.querySelectorAll('.pcs').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); document.getElementById('planoSel').value=p; }
+
+async function iniciarPagamento(){
+  const plano=document.getElementById('planoSel').value;
+  const email=localStorage.getItem('bk_reg_email')||ME?.email||'';
+  const nome=ME?.nome||'';
+  document.getElementById('btnPagar').disabled=true;
+  document.getElementById('planoErr').style.display='none';
+  try{
+    // Primeiro fazer login para pegar userId
+    const senha=localStorage.getItem('bk_reg_senha')||'';
+    let userId=ME?.id;
+    if(!userId&&email&&senha){
+      // tentar login - pode falhar se conta ainda não foi ativada
+      // usar endpoint demo
+    }
+    const r=await fetch('/api/pagamento/ativar-demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:userId||'',plano})});
+    const d=await r.json();
+    if(r.ok&&d.token){
+      TOKEN=d.token; ME=d.user;
+      localStorage.setItem('bk_token',TOKEN); localStorage.setItem('bk_me',JSON.stringify(ME));
+      localStorage.removeItem('bk_reg_email'); localStorage.removeItem('bk_reg_senha');
+      mostrarApp(); mostrarToast('🎉 Plano ativado! Bem-vindo!');
+    } else {
+      // redirecionar para MP se configurado
+      document.getElementById('planoErr').textContent=d.error||'Erro ao processar. Tente novamente.';
+      document.getElementById('planoErr').style.display='flex';
+    }
+  }catch(_){ document.getElementById('planoErr').textContent='Erro de conexão.'; document.getElementById('planoErr').style.display='flex'; }
+  finally{ document.getElementById('btnPagar').disabled=false; }
+}
+
+function logout(){ TOKEN='';ME=null; localStorage.removeItem('bk_token'); localStorage.removeItem('bk_me'); irLanding(); }
+
+// ══ NAV ══
+function showPage(p){
+  ['busca','multipla','historico','perfil','admin','financeiro','config'].forEach(x=>{ const el=document.getElementById('page-'+x); if(el) el.style.display='none'; const n=document.getElementById('nav-'+x); if(n) n.classList.remove('active'); });
+  document.getElementById('page-'+p).style.display='block'; const n=document.getElementById('nav-'+p); if(n) n.classList.add('active');
+  const t={busca:['Buscar Clientes','Encontre negócios no Google Maps'],multipla:['Busca Múltipla','Várias profissões e cidades'],historico:['Histórico','Suas buscas anteriores'],perfil:['Meu Perfil','Dados da conta'],admin:['Usuários','Gerenciar clientes'],financeiro:['Financeiro','Pagamentos e receita'],config:['Configurações','API e integrações']};
+  const tt=t[p]||['',''];
+  document.getElementById('pageTitle').textContent=tt[0]; document.getElementById('pageSub').textContent=tt[1];
+  document.getElementById('topActions').innerHTML=(p==='busca'&&resultadosAtivos.length)?`<button class="btn" onclick="exportarCSV(resultadosAtivos)">📥 Exportar Excel</button>`:'';
+  if(p==='perfil') renderPerfil();
+  if(p==='admin') carregarAdmin();
+  if(p==='financeiro') carregarFin();
+}
+
+// ══ BUSCA ══
+async function buscar(){
+  const prof=document.getElementById('prof').value.trim(),cidade=document.getElementById('cidade').value.trim(),bairro=document.getElementById('bairro').value.trim();
+  if(!prof||!cidade){ mostrarErro('Preencha profissão e cidade.'); return; }
+  esconderErro(); setLoad(true); document.getElementById('statsArea').style.display='none'; document.getElementById('resultsArea').innerHTML='';
+  try{ const r=await api('/api/buscar?'+new URLSearchParams({prof,cidade,bairro})); const d=await r.json(); if(!r.ok) throw new Error(d.error); resultadosAtivos=d.results||[]; await refreshMe(); renderResultados(resultadosAtivos,'resultsArea',true); salvarHist({prof,cidade,bairro,count:resultadosAtivos.length,results:resultadosAtivos}); showPage('busca'); }
+  catch(e){ mostrarErro(e.message); } finally{ setLoad(false); }
+}
+
+// ══ TURBO ══
+async function abrirTurbo(){
+  if(!ME?.turbo){ mostrarToast('Disponível nos planos Pro e Ilimitado 🚀'); return; }
+  const prof=document.getElementById('prof').value.trim(),cidade=document.getElementById('cidade').value.trim();
+  if(!prof||!cidade){ mostrarErro('Preencha profissão e cidade primeiro.'); return; }
+  esconderErro(); document.getElementById('turboPanel').style.display='block'; document.getElementById('turboLoadMsg').style.display='block'; document.getElementById('turboBairros').innerHTML=''; bairrosSel=[];
+  try{ const r=await api('/api/bairros?'+new URLSearchParams({cidade})); const d=await r.json(); bairrosSel=[...(d.bairros||[])]; renderBairros(d.bairros||[]); }catch(_){}
+  document.getElementById('turboLoadMsg').style.display='none';
+}
+function fecharTurbo(){ document.getElementById('turboPanel').style.display='none'; }
+function renderBairros(l){ document.getElementById('turboBairros').innerHTML=l.map(b=>`<button class="bchip ${bairrosSel.includes(b)?'on':''}" onclick="togB(this,'${b}')">${b}</button>`).join(''); }
+function togB(el,b){ if(bairrosSel.includes(b)) bairrosSel=bairrosSel.filter(x=>x!==b); else bairrosSel.push(b); el.classList.toggle('on',bairrosSel.includes(b)); }
+function selTodos(s){ document.querySelectorAll('.bchip').forEach(el=>{ el.classList.toggle('on',s); const b=el.textContent; if(s&&!bairrosSel.includes(b)) bairrosSel.push(b); }); if(!s) bairrosSel=[]; }
+async function buscarTurbo(){
+  const prof=document.getElementById('prof').value.trim(),cidade=document.getElementById('cidade').value.trim();
+  if(!bairrosSel.length){ mostrarErro('Selecione pelo menos um bairro.'); return; }
+  fecharTurbo(); esconderErro(); document.getElementById('turboProgEl').style.display='block'; document.getElementById('btnBuscar').disabled=true; document.getElementById('btnTurbo').disabled=true;
+  document.getElementById('statsArea').style.display='none'; document.getElementById('resultsArea').innerHTML='';
+  turboRes=[]; const vistos=new Set(); const tot=bairrosSel.length;
+  for(let i=0;i<tot;i++){
+    const bairro=bairrosSel[i]; const pct=Math.round((i/tot)*100);
+    document.getElementById('progBar').style.width=pct+'%'; document.getElementById('progPct').textContent=pct+'%';
+    document.getElementById('progBairro').textContent=`${i+1}/${tot}: ${bairro}`; document.getElementById('turboMsg2').textContent=`Buscando em ${bairro}...`;
+    try{ const r=await api('/api/buscar-bairro?'+new URLSearchParams({prof,cidade,bairro})); const d=await r.json(); if(d.results){ let n=0; d.results.forEach(x=>{ if(!vistos.has(x.place_id)){ vistos.add(x.place_id); turboRes.push(x); n++; } }); document.getElementById('turboCtd').textContent=turboRes.length+' encontrados'; if(n>0){ resultadosAtivos=[...turboRes]; renderResultados(resultadosAtivos,'resultsArea',true); } } }catch(_){}
+    if(i<tot-1) await new Promise(r=>setTimeout(r,300));
+  }
+  document.getElementById('progBar').style.width='100%'; document.getElementById('progPct').textContent='100%'; document.getElementById('turboMsg2').textContent='✅ Concluído!';
+  document.getElementById('btnBuscar').disabled=false; document.getElementById('btnTurbo').disabled=false;
+  resultadosAtivos=[...turboRes]; renderResultados(resultadosAtivos,'resultsArea',true); await refreshMe();
+  salvarHist({prof,cidade,bairro:bairrosSel.join(', '),count:turboRes.length,results:turboRes});
+  mostrarToast(`⚡ Turbo OK! ${turboRes.length} clientes encontrados`);
+  setTimeout(()=>{ document.getElementById('turboProgEl').style.display='none'; },4000);
+}
+
+// ══ MÚLTIPLA ══
+function addTag(e,tipo){ if(e.key!=='Enter') return; const input=document.getElementById(tipo==='p'?'mProf':'mCidade'); const v=input.value.trim(); if(!v) return; if(tipo==='p'&&!tagsP.includes(v)) tagsP.push(v); if(tipo==='c'&&!tagsC.includes(v)) tagsC.push(v); renderTags(); input.value=''; }
+function renderTags(){ const mkTag=(t,arr,i)=>`<span style="display:inline-flex;align-items:center;gap:5px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border);border-radius:99px;font-size:12px;font-weight:500;padding:3px 10px">${t}<button style="background:none;border:none;cursor:pointer;color:var(--accent);font-size:13px" onclick="${arr}.splice(${i},1);renderTags()">×</button></span>`; document.getElementById('tagsP').innerHTML=tagsP.map((t,i)=>mkTag(t,'tagsP',i)).join(''); document.getElementById('tagsC').innerHTML=tagsC.map((t,i)=>mkTag(t,'tagsC',i)).join(''); }
+function limparMulti(){ tagsP=[];tagsC=[];renderTags(); }
+async function buscarMulti(){
+  if(!tagsP.length||!tagsC.length){ document.getElementById('alertMultiErrMsg').textContent='Adicione profissões e cidades.'; document.getElementById('alertMultiErr').style.display='flex'; return; }
+  document.getElementById('alertMultiErr').style.display='none'; document.getElementById('btnMulti').disabled=true; document.getElementById('loadingMulti').style.display='flex'; document.getElementById('resultsMulti').innerHTML='';
+  const combos=[]; for(const p of tagsP) for(const c of tagsC) combos.push({prof:p,cidade:c});
+  let all=[];
+  for(let i=0;i<combos.length;i++){ const {prof,cidade}=combos[i]; document.getElementById('loadMultiMsg').textContent=`"${prof}" em ${cidade}... (${i+1}/${combos.length})`; try{ const r=await api('/api/buscar?'+new URLSearchParams({prof,cidade,bairro:''})); const d=await r.json(); if(r.ok&&d.results){ d.results.forEach(x=>{ x._busca=`${prof} — ${cidade}`; }); all=all.concat(d.results); } }catch(_){} if(i<combos.length-1) await new Promise(r=>setTimeout(r,1000)); }
+  document.getElementById('loadingMulti').style.display='none'; document.getElementById('btnMulti').disabled=false;
+  renderResultados(all,'resultsMulti',false); await refreshMe();
+  if(all.length) salvarHist({prof:tagsP.join(', '),cidade:tagsC.join(', '),bairro:'',count:all.length,results:all});
+}
+
+// ══ RENDER ══
+const AV=['av-blue','av-green','av-amber','av-purple','av-rose','av-teal'];
+function ini(n){ return n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase(); }
+function stars(r){ const f=Math.round(r); return '★'.repeat(f)+'☆'.repeat(5-f); }
+function renderResultados(results,areaId,stats){
+  const area=document.getElementById(areaId); if(!results.length){ area.innerHTML=`<div class="empty"><div class="empty-title">Nenhum resultado</div></div>`; return; }
+  if(stats) renderStats(results);
+  let f=results.filter(r=>{ if(filtros.aberto&&r.open!==true) return false; if(filtros.comTelefone&&!r.phone) return false; if(filtros.favoritos&&!r.favorito) return false; if(filtros.minRating>0&&(!r.rating||r.rating<filtros.minRating)) return false; return true; });
+  const arr=[...f]; if(ordenacao==='rating') arr.sort((a,b)=>(b.rating||0)-(a.rating||0)); else if(ordenacao==='reviews') arr.sort((a,b)=>(b.reviews||0)-(a.reviews||0)); else if(ordenacao==='az') arr.sort((a,b)=>a.name.localeCompare(b.name)); else if(ordenacao==='aberto') arr.sort((a,b)=>(b.open===true?1:0)-(a.open===true?1:0));
+  const fb=`<div class="filter-bar"><span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Filtros:</span><button class="filter-chip ${filtros.aberto?'active':''}" onclick="tgF('aberto')">Aberto agora</button><button class="filter-chip ${filtros.comTelefone?'active':''}" onclick="tgF('comTelefone')">Com telefone</button><button class="filter-chip ${filtros.favoritos?'active':''}" onclick="tgF('favoritos')">⭐ Favoritos</button><button class="filter-chip ${filtros.minRating>=4?'active':''}" onclick="tgF('rating4')">+4 estrelas</button><select class="sort-sel" onchange="mudaOrdem(this.value)"><option value="padrao">Padrão</option><option value="rating">Maior avaliação</option><option value="reviews">Mais avaliações</option><option value="az">A→Z</option><option value="aberto">Abertos primeiro</option></select><span style="margin-left:auto;font-size:12px;color:var(--text3)">${arr.length} de ${results.length}</span></div>`;
+  area.innerHTML=fb+'<div class="cards-grid">'+arr.map((r,i)=>renderCard(r,i)).join('')+'</div>';
+  document.getElementById('topActions').innerHTML=`<button class="btn" onclick="exportarCSV(resultadosAtivos)">📥 Exportar Excel</button>`;
+}
+function tgF(f){ if(f==='rating4') filtros.minRating=filtros.minRating>=4?0:4; else filtros[f]=!filtros[f]; renderResultados(resultadosAtivos,'resultsArea',true); }
+function mudaOrdem(v){ ordenacao=v; renderResultados(resultadosAtivos,'resultsArea',true); }
+function renderStats(r){ const t=r.length,ct=r.filter(x=>x.phone).length,ab=r.filter(x=>x.open===true).length; const cr=r.filter(x=>x.rating); const avg=cr.length?(cr.reduce((s,x)=>s+(x.rating||0),0)/cr.length).toFixed(1):'—'; document.getElementById('statsGrid').innerHTML=`<div class="stat-card blue"><div class="stat-label">Total</div><div class="stat-value">${t}</div></div><div class="stat-card green"><div class="stat-label">Com telefone</div><div class="stat-value">${ct}</div><div class="stat-sub">${Math.round(ct/t*100)}%</div></div><div class="stat-card yellow"><div class="stat-label">Abertos agora</div><div class="stat-value">${ab}</div><div class="stat-sub">${Math.round(ab/t*100)}%</div></div><div class="stat-card purple"><div class="stat-label">Avaliação média</div><div class="stat-value">${avg}</div></div>`; document.getElementById('statsArea').style.display='block'; }
+function renderCard(r,i){
+  const av=AV[i%AV.length],in2=ini(r.name),mu=r.maps_url||`https://maps.google.com/?q=${encodeURIComponent(r.name+' '+r.address)}`,status=r.status||'novo';
+  const slbl={novo:'Novo',contatado:'Contatado',interessado:'Interessado',fechado:'Fechado ✅','sem-interesse':'Sem interesse'}[status]||status;
+  const rh=r.rating?`<div class="stars">${stars(r.rating)}</div><div class="rating-num">${r.rating.toFixed(1)}</div><div class="rating-count">(${(r.reviews||0).toLocaleString('pt-BR')})</div>`:`<div class="rating-count">Sem avaliação</div>`;
+  const oh=r.open===true?'<span class="open-yes">Aberto</span>':r.open===false?'<span class="open-no">Fechado</span>':'';
+  const ph=r.phone?`<div class="info-row"><span class="info-icon">📞</span><span class="info-val">${r.phone}</span></div>`:'';
+  const hh=r.hours?`<div class="info-row"><span class="info-icon">🕐</span><span class="info-val">${r.hours}${oh}</span></div>`:'';
+  const wh=r.website&&r.website!=='null'?`<div class="info-row"><span class="info-icon">🌐</span><a class="info-link" href="${r.website.startsWith('http')?r.website:'https://'+r.website}" target="_blank">${r.website.replace(/^https?:\/\//,'').split('/')[0]}</a></div>`:'';
+  const bh=r._busca?`<div class="info-row"><span class="info-icon">🔍</span><span class="info-val" style="font-size:11px;color:var(--text3)">${r._busca}</span></div>`:'';
+  const nh=r.nota?`<div class="nota-existente" onclick="abrirNota('${r.place_id}','${r.name.replace(/'/g,"\\'")}')">💬 ${r.nota.substring(0,60)}${r.nota.length>60?'...':''}</div>`:'';
+  return `<div class="client-card status-${status} ${r.favorito?'favorito':''}" id="card-${r.place_id}"><div class="card-status-bar"></div><div class="card-header"><div class="avatar ${av}">${in2}</div><div class="card-info"><div class="card-name">${r.name}</div><div class="card-type">${r.type||''}</div><div class="card-badges"><span class="badge badge-${status}">${slbl}</span>${r.favorito?'<span class="badge badge-fav">⭐</span>':''}</div></div><div class="card-rating">${rh}</div></div><div class="card-body"><div class="info-row"><span class="info-icon">📍</span><span class="info-val">${r.address}</span></div>${ph}${hh}${wh}${bh}</div>${nh}<div class="card-footer"><button class="btn-card" onclick="window.open('${mu}','_blank')">🗺️ Maps</button><button class="btn-card" onclick="abrirWA('${r.phone||''}')">💬 WhatsApp</button><button class="btn-card" onclick="copTel('${r.phone||''}')">📋 Copiar</button><button class="btn-card ${r.favorito?'active':''}" onclick="togFav('${r.place_id}')">⭐</button><button class="btn-card" onclick="abrirNota('${r.place_id}','${r.name.replace(/'/g,"\\'")}')">✏️ Nota</button></div></div>`;
+}
+
+// ══ AÇÕES ══
+function abrirWA(tel){ if(!tel){ mostrarToast('Telefone não disponível'); return; } const n=tel.replace(/\D/g,''); window.open('https://wa.me/'+(n.startsWith('55')?n:'55'+n),'_blank'); }
+function copTel(tel){ if(!tel){ mostrarToast('Sem telefone'); return; } navigator.clipboard.writeText(tel).then(()=>mostrarToast('Copiado: '+tel)); }
+function togFav(pid){ const r=resultadosAtivos.find(x=>x.place_id===pid); if(!r) return; r.favorito=!r.favorito; api('/api/cliente/salvar',{method:'POST',body:JSON.stringify({place_id:pid,status:r.status,nota:r.nota,favorito:r.favorito})}); renderResultados(resultadosAtivos,'resultsArea',true); mostrarToast(r.favorito?'Adicionado aos favoritos':'Removido'); }
+function abrirNota(pid,nome){ modalPlaceId=pid; const r=resultadosAtivos.find(x=>x.place_id===pid); document.getElementById('mNotaTitulo').textContent=nome; document.getElementById('mNotaTxt').value=r?.nota||''; document.getElementById('mStatus').value=r?.status||'novo'; document.getElementById('modalNota').style.display='flex'; }
+function fecharNota(){ document.getElementById('modalNota').style.display='none'; }
+function salvarNota(){ const nota=document.getElementById('mNotaTxt').value.trim(),status=document.getElementById('mStatus').value; const r=resultadosAtivos.find(x=>x.place_id===modalPlaceId); if(r){ r.nota=nota; r.status=status; } api('/api/cliente/salvar',{method:'POST',body:JSON.stringify({place_id:modalPlaceId,status,nota,favorito:r?.favorito||false})}); fecharNota(); renderResultados(resultadosAtivos,'resultsArea',true); mostrarToast('Salvo!'); }
+async function exportarCSV(results){ try{ const r=await api('/api/exportar',{method:'POST',body:JSON.stringify({results})}); const b=await r.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`clientes_${Date.now()}.csv`; a.click(); mostrarToast('Exportado!'); }catch(_){ mostrarToast('Erro ao exportar'); } }
+
+// ══ HISTÓRICO ══
+function salvarHist(e){ e.id=Date.now(); e.data=new Date().toLocaleDateString('pt-BR'); e.hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); historico.unshift(e); if(historico.length>30) historico=historico.slice(0,30); localStorage.setItem('bk_hist',JSON.stringify(historico)); renderHist(); }
+function renderHist(){ const el=document.getElementById('histList'); if(!el) return; if(!historico.length){ el.innerHTML=`<div class="empty"><div class="empty-title">Sem histórico</div></div>`; return; } el.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn btn-danger btn-sm" onclick="historico=[];localStorage.removeItem('bk_hist');renderHist()">Limpar</button></div>`+historico.map((h,i)=>`<div class="hist-item" onclick="recarregar(${i})"><div><div style="font-size:13px;font-weight:600">${h.prof} em ${h.cidade}</div><div style="font-size:11px;color:var(--text3)">${h.data} às ${h.hora}</div></div><div style="font-size:12px;color:var(--accent);font-weight:600">${h.count} resultados</div></div>`).join(''); }
+function recarregar(i){ const h=historico[i]; document.getElementById('prof').value=h.prof.split(',')[0].trim(); document.getElementById('cidade').value=h.cidade.split(',')[0].trim(); document.getElementById('bairro').value=h.bairro||''; resultadosAtivos=h.results||[]; filtros={aberto:false,comTelefone:false,favoritos:false,minRating:0}; ordenacao='padrao'; showPage('busca'); renderResultados(resultadosAtivos,'resultsArea',true); }
+
+// ══ PERFIL ══
+function renderPerfil(){ if(!ME) return; const pct=ME.buscasLimit>=9999?0:Math.min(100,Math.round((ME.buscasUsadas/ME.buscasLimit)*100)); document.getElementById('perfilInfo').innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px"><div style="width:48px;height:48px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">${ME.nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div><div><div style="font-size:15px;font-weight:700">${ME.nome}</div><div style="font-size:13px;color:var(--text3)">${ME.email}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--bg);border-radius:var(--rs);padding:12px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Plano</div><div style="font-size:14px;font-weight:700">${ME.planoNome}</div></div><div style="background:var(--bg);border-radius:var(--rs);padding:12px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Buscas usadas</div><div style="font-size:14px;font-weight:700">${ME.buscasUsadas} / ${ME.buscasLimit>=9999?'∞':ME.buscasLimit}</div></div>${ME.expiraEm&&ME.plano!=='admin'?`<div style="background:var(--bg);border-radius:var(--rs);padding:12px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Expira em</div><div style="font-size:14px;font-weight:700">${new Date(ME.expiraEm).toLocaleDateString('pt-BR')}</div></div>`:''}` ; }
+async function trocarSenha(){ const sa=document.getElementById('pSenhaAt').value,ns=document.getElementById('pNovaSenha').value; if(!sa||!ns){ document.getElementById('perfilErr').textContent='Preencha os campos.'; document.getElementById('perfilErr').style.display='flex'; return; } document.getElementById('perfilErr').style.display='none'; document.getElementById('perfilOk').style.display='none'; try{ const r=await api('/api/auth/trocar-senha',{method:'POST',body:JSON.stringify({senhaAtual:sa,novaSenha:ns})}); const d=await r.json(); if(!r.ok){ document.getElementById('perfilErr').textContent=d.error; document.getElementById('perfilErr').style.display='flex'; } else { document.getElementById('perfilOk').textContent='Senha alterada!'; document.getElementById('perfilOk').style.display='flex'; } }catch(_){} }
+
+// ══ ADMIN ══
+async function carregarAdmin(){
+  try{
+    const [ru,rs]=await Promise.all([api('/api/admin/usuarios'),api('/api/admin/stats')]);
+    const {usuarios}=await ru.json(); const s=await rs.json();
+    document.getElementById('sTot').textContent=s.total||0; document.getElementById('sAt').textContent=s.ativos||0; document.getElementById('sPro').textContent=s.porPlano?.pro||0; document.getElementById('sIlim').textContent=s.porPlano?.ilimitado||0;
+    document.getElementById('totalUsers').textContent=s.total||0;
+    const pt={basico:'pt-basico',pro:'pt-pro',ilimitado:'pt-ilimitado',admin:'pt-admin',pendente:'pt-pendente'};
+    document.getElementById('adminTbody').innerHTML=usuarios.map(u=>`<tr><td style="font-weight:600">${u.nome}</td><td style="color:var(--text3);font-size:12px">${u.email}</td><td><span class="plano-tag ${pt[u.plano]||''}">${u.planoNome}</span></td><td>${u.buscasUsadas}/${u.buscasLimit>=9999?'∞':u.buscasLimit}</td><td style="font-size:12px;color:var(--text3)">${u.expiraEm?new Date(u.expiraEm).toLocaleDateString('pt-BR'):'-'}</td><td><span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;${u.ativo?'background:#dcfce7;color:#15803d':'background:#fee2e2;color:#991b1b'}">${u.ativo?'Ativo':'Inativo'}</span></td><td><div style="display:flex;gap:4px"><button class="btn btn-sm" onclick="togUser('${u.id}',${!u.ativo})">${u.ativo?'Suspender':'Ativar'}</button><button class="btn btn-sm" onclick="resetU('${u.id}')">Reset</button><button class="btn btn-sm" onclick="extU('${u.id}')">+30d</button><button class="btn btn-danger btn-sm" onclick="delU('${u.id}','${u.nome}')">✕</button></div></td></tr>`).join('');
+  }catch(_){}
+}
+function abrirNovoUser(){ ['uNome','uEmail','uSenha'].forEach(id=>document.getElementById(id).value=''); document.getElementById('uPlano').value='basico'; document.getElementById('uErr').style.display='none'; document.getElementById('modalUser').style.display='flex'; }
+function fecharUser(){ document.getElementById('modalUser').style.display='none'; }
+async function salvarUser(){ const nome=document.getElementById('uNome').value.trim(),email=document.getElementById('uEmail').value.trim(),senha=document.getElementById('uSenha').value,plano=document.getElementById('uPlano').value; if(!nome||!email||!senha){ document.getElementById('uErr').textContent='Preencha tudo.'; document.getElementById('uErr').style.display='flex'; return; } try{ const r=await api('/api/admin/usuario',{method:'POST',body:JSON.stringify({nome,email,senha,plano})}); const d=await r.json(); if(!r.ok){ document.getElementById('uErr').textContent=d.error; document.getElementById('uErr').style.display='flex'; return; } fecharUser(); carregarAdmin(); mostrarToast('Usuário criado! Email enviado 📧'); }catch(_){} }
+async function togUser(id,at){ await api('/api/admin/usuario/'+id,{method:'PUT',body:JSON.stringify({ativo:at})}); carregarAdmin(); mostrarToast(at?'Ativado':'Suspenso'); }
+async function resetU(id){ await api('/api/admin/usuario/'+id,{method:'PUT',body:JSON.stringify({resetBuscas:true})}); carregarAdmin(); mostrarToast('Buscas zeradas!'); }
+async function extU(id){ await api('/api/admin/usuario/'+id,{method:'PUT',body:JSON.stringify({extenderDias:30})}); carregarAdmin(); mostrarToast('+30 dias adicionados!'); }
+async function delU(id,nome){ if(!confirm(`Remover "${nome}"?`)) return; await api('/api/admin/usuario/'+id,{method:'DELETE'}); carregarAdmin(); mostrarToast('Removido'); }
+
+async function carregarFin(){
+  try{ const [rs,rp]=await Promise.all([api('/api/admin/stats'),api('/api/admin/pagamentos')]); const s=await rs.json(); const {pagamentos}=await rp.json();
+    document.getElementById('fReceita').textContent='R$'+((s.receitaTotal||0)/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+    document.getElementById('fPags').textContent=s.pagamentos||0;
+    document.getElementById('finTbody').innerHTML=pagamentos.length?pagamentos.map(p=>`<tr><td>${new Date(p.data).toLocaleDateString('pt-BR')}</td><td style="font-size:12px;color:var(--text3)">${p.userId.slice(0,8)}...</td><td>${p.plano}</td><td>R$${(p.valor||0).toFixed(2)}</td><td><span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;background:#dcfce7;color:#15803d">${p.status}</span></td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Sem pagamentos ainda</td></tr>';
+  }catch(_){}
+}
+
+async function salvarCfg(){ const k=document.getElementById('cfgKey').value.trim(); await api('/api/config',{method:'POST',body:JSON.stringify({google_key:k})}); mostrarToast('Salvo!'); }
+
+// ══ HELPERS ══
+async function refreshMe(){ try{ const r=await api('/api/auth/me'); const d=await r.json(); if(r.ok){ ME=d; localStorage.setItem('bk_me',JSON.stringify(ME)); atualizarUI(); } }catch(_){} }
+function limpar(){ ['prof','cidade','bairro'].forEach(id=>document.getElementById(id).value=''); resultadosAtivos=[]; document.getElementById('resultsArea').innerHTML=`<div class="empty"><div class="empty-title">Nenhuma busca</div></div>`; document.getElementById('statsArea').style.display='none'; esconderErro(); document.getElementById('topActions').innerHTML=''; }
+function setLoad(show){ document.getElementById('loading').style.display=show?'flex':'none'; document.getElementById('btnBuscar').disabled=show; }
+function mostrarErro(msg){ document.getElementById('alertErrMsg').textContent=msg; document.getElementById('alertErr').style.display='flex'; }
+function esconderErro(){ document.getElementById('alertErr').style.display='none'; }
+function mostrarToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+</script>
+</body>
+</html>
